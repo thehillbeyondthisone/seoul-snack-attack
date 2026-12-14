@@ -2,8 +2,32 @@
 
 ## Current browser build
 
-This is a private portfolio vertical slice. It is a static Vite build intended
-to be uploaded as the contents of `dist/` to SiteGround `public_html`.
+The browser build deploys to GitHub Pages from `main` through
+`.github/workflows/deploy-pages.yml`. The site keeps its existing root entry;
+Midnight Delivery is available at `midnight.html`, and the Mokpo study at
+`mokpo-study.html`. The Windows Midnight package remains a separate build.
+
+### December 2026 release validation
+
+- Production build: `npm run build -- --configLoader runner` passes all six
+  HTML entries. `npm run check` passes the core, Expanse and town suites.
+- Midnight: 31 of 33 constituent checks pass when run independently. The
+  remaining failures are `midnight-rest-check.mjs` (more than 1 mm of courier
+  movement at pickup apron coordinate 0,0,13.15) and
+  `midnight-tread-check.mjs` (expected launch skid visibility). These remain
+  open validation issues; the combined `midnight:check` command is not green.
+- The flour contact check now validates each emitted stroke against its tire
+  contact when emitted, including independently skipped tire samples. Its
+  single-wheel fixture starts with both tires supported.
+- The legacy `npm run bench` remains 12/20 against its original handling
+  envelope. All eight misses match commit `eae6ae6` exactly: static sag
+  0.090355 m, ride frequency 1.445783 Hz, damping 0.552291, one settling
+  overshoot, yaw overshoot 1.016598, power oversteer -3.569867 degrees,
+  oblique wall spin 0.493448 rad/s and wall speed retention 0.958603.
+  These inherited values are accepted for this deployment because this
+  release preserves the established base handling; retuning it to satisfy
+  the older target envelope would change driving behavior outside this
+  publishing task. Performance, determinism and the 60-second soak pass.
 
 Before a public or commercial release, replace or clear every item marked TBD
 in `ATTRIBUTION.md`, especially the shipped prop packs, branded storefronts,

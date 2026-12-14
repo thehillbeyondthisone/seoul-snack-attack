@@ -10,4 +10,9 @@ export const STUNT_POCHA_PARAMS = Object.freeze({
   suspensionTravel: 0.27,
   antiRollFront: 3400,
   antiRollRear: 2000,
+  // Keep the tall truck's rear contacts and a short stretch of wake in frame.
+  cameraDist: 10.5,
+  cameraHeight: 4.5,
+  cameraLookUp: 1.1,
+  cameraLookAhead: 0.14,
 });

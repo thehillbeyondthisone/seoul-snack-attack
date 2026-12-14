@@ -2,18 +2,20 @@
 import { deliveryCount } from '../game/day-progress.js';
 
 export class Soundtrack {
-  constructor(urls, { volume = 0.42, deliveries = 0, unlockedTapes = [], diveTrack = null } = {}) {
+  constructor(urls, { volume = 0.42, deliveries = 0, unlockedTapes = [], diveTrack = null, storagePrefix = 'snack-attack', storage = localStorage } = {}) {
+    this.storagePrefix = storagePrefix;
+    this.storage = storage;
     this.tracks = (Array.isArray(urls) ? urls : [{ url: urls, title: 'Drop It Red' }]).map((t) =>
       typeof t === 'string' ? { url: t, title: t.split('/').pop().replace(/\.[^.]+$/, '') } : { ...t });
     this.deliveries = deliveryCount(deliveries);
     this.unlockedTapes = new Set(unlockedTapes);
     this.listeners = new Set();
     const playlist = this.tracks.map((t) => t.url).join('\n');
-    const changed = localStorage.getItem('snack-attack-playlist-v1') !== playlist;
-    this.index = changed ? 0 : Math.trunc(Number(localStorage.getItem('snack-attack-track')) || 0);
+    const changed = storage.getItem(`${this.storagePrefix}-playlist-v1`) !== playlist;
+    this.index = changed ? 0 : Math.trunc(Number(storage.getItem(`${this.storagePrefix}-track`)) || 0);
     if (!this.tracks[this.index] || this.isLocked(this.index)) this.index = this.findPlayable(1, -1);
-    localStorage.setItem('snack-attack-playlist-v1', playlist);
-    localStorage.setItem('snack-attack-track', String(this.index));
+    storage.setItem(`${this.storagePrefix}-playlist-v1`, playlist);
+    storage.setItem(`${this.storagePrefix}-track`, String(this.index));
     // The mixer UI has been retired. Old zero sliders must not leave music silent.
     this.volume = volume;
     this.masterLevel = 1;
@@ -186,7 +188,7 @@ export class Soundtrack {
   setMasterVolume(value) { this.masterLevel = Math.max(0, Math.min(1, Number(value) || 0)); this._applyMix(); }
   setVolume(value) {
     this.volume = Math.max(0, Math.min(1, Number(value) || 0));
-    localStorage.setItem('snack-attack-music', String(this.volume)); this._applyMix();
+    this.storage.setItem(`${this.storagePrefix}-music`, String(this.volume)); this._applyMix();
   }
   reset() { this.setMuted(false); this.setVolume(0.42); return this.resume(); }
   _applyMix() {
@@ -251,7 +253,7 @@ export class Soundtrack {
     this.revision++; this.audio.pause(); this.cueAudio?.pause();
     this.cueActive = false; this.fade = null; this.mix = 0;
     this.index = index;
-    localStorage.setItem('snack-attack-track', String(index));
+    this.storage.setItem(`${this.storagePrefix}-track`, String(index));
     this.audio.src = this.tracks[index].url; this.audio.load();
     this.wantPlaying = playing; this._applyMix(); this._notify();
     if (this.pending.has(this.audio)) await this.pending.get(this.audio).promise;

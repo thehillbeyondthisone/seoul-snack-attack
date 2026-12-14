@@ -52,6 +52,12 @@ export class StuntOrders extends Orders {
       this._restartOrder = null;
       return { ...order, timer: order.timerMax, livePayout: order.payout };
     }
+    if(this.city.metadata?.harborStudy){
+      const bindings=this.city.metadata.shopBindings,index=this.save.deliveries%bindings.length;
+      const rest=this.restaurants.find(r=>r.id===bindings[index].id),next=this.restaurants.find(r=>r.id===bindings[(index+1)%bindings.length].id);
+      const dropoffAnchor=this.city.deliveryAnchors.find(a=>a.id===bindings[(index+1)%bindings.length].entranceId),route=this.city.findRoute(rest.anchor,dropoffAnchor),dist=route?.distance??rest.point.distanceTo(next.point),dish=rest.dishes[0],timer=Math.max(90,dist/8.5+40),payout=Math.round(dish.price+dish.tip[0]+dist*20);
+      return {rest,dish,type:{ko:'항구 배달',en:'harbor delivery'},dropoff:next.point.clone(),dropoffAnchor,route,dist,timer,timerMax:timer,payout,note:null,kitchenNote:null};
+    }
     const block = this.city.metadata?.stuntBlock;
     const rest = this.restaurants.find((r) => r.id === (block ? 'patchwork-pocha' : 'pocha'));
     const plaza = block ? null : this.city.roadGraph.byId.get('plaza');
@@ -112,7 +118,11 @@ export class StuntOrders extends Orders {
     if (this.styleHudTimer > 0) return;
     this.styleHudTimer = 0.1;
     if (this.state !== 'delivering') {
-      this.stylePanel.innerHTML = '<b>THE STUNT LINE</b><br>Cyan/right: ramp + props · Gold/left: clear road';
+      this.stylePanel.innerHTML = this.city.metadata?.harborRoutes
+        ? '<b>LEARN THE HARBOR</b><br>Coast: wide + fast · Terrace: flowing climb<br>Workshop: optional gold jump · Cream: coast bypass<br>Market cut: tight bends · Two courts: on-foot toys'
+        : this.city.metadata?.harborStudy
+          ? '<b>HARBOR TERRACES</b><br>Three snack shops · Two courts for physical play'
+          : '<b>THE STUNT LINE</b><br>Cyan/right: ramp + props · Gold/left: clear road';
       return;
     }
     const categories = ['drift', 'jump', 'courier'];
@@ -122,7 +132,7 @@ export class StuntOrders extends Orders {
     const hint = this.player.isDriving
       ? this.jumpSeconds > 0 ? `AIRTIME ${this.jumpSeconds.toFixed(1)} / 0.3 s`
         : this.driftSeconds > 0 ? `DRIFT ${this.driftSeconds.toFixed(1)} / 0.6 s`
-          : 'Cyan/right: ramp + props · Gold/left: clear road'
+          : this.city.metadata?.harborStudy ? 'Choose your road · Park, exit, collect at the door' : 'Cyan/right: ramp + props · Gold/left: clear road'
       : 'Q / LT dive · Space / A recover to bank courier style';
     this.stylePanel.innerHTML = `<b>STYLE ${earned}/3 · +₩${payout.styleBonus.toLocaleString()}${payout.overdubBonus ? ` · OVERDUB +₩${payout.overdubBonus.toLocaleString()}` : ''}</b><br>${marks}<br>${hint}`;
   }
@@ -146,7 +156,7 @@ export class StuntOrders extends Orders {
   sampleDriving(dt) {
     if (this.state !== 'delivering') return;
     const p = this.phys;
-    if (this.city?.metadata?.stuntBlock && !this.lineAnnounced && p.position?.x > -43 && p.position.x < -26 && p.velocity.x > 2) {
+    if (this.city?.metadata?.stuntBlock && !this.city.metadata.harborStudy && !this.lineAnnounced && p.position?.x > -43 && p.position.x < -26 && p.velocity.x > 2) {
       this.lineAnnounced = true;
       this._showCallout('STUNT LINE → RIGHT / SAFE → LEFT');
       this.audio?.event('offer');

@@ -80,6 +80,11 @@ export const DEFAULT_PARAMS = {
   // Overrides come from src/game/data/vehicles.js.
   collisionHalf: COLLISION_HALF,
   bumperY: BUMPER_Y,
+  // Explicit defaults also clear the outgoing rig's framing on a garage swap.
+  cameraDist: 5,
+  cameraHeight: 2,
+  cameraLookUp: 1,
+  cameraLookAhead: 0.32,
 };
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -331,6 +336,9 @@ export class VehiclePhysics {
       // because of the negate above; this sum was not.
       normalSum.add(n);
       const contact = hit.point.clone();
+      // Opt-in rural-study surfaces. Existing worlds and handling profiles
+      // keep their exact tire forces unless this capability is enabled.
+      const surface = p.surfaceResponseEnabled ? this.world.surfaceAt?.(contact) : null;
       w.contact = contact;
       w.normal = n;
       const velAtContact = this.velocity.clone().add(
@@ -367,10 +375,13 @@ export class VehiclePhysics {
       if (handbrakeOn) {
         fLong -= Math.sign(vLong) * (p.handbrakeForce / 2);
       }
+      if (surface?.rollingResistance && Math.abs(vLong) > .4) {
+        fLong -= Math.sign(vLong) * surface.rollingResistance;
+      }
 
       // Lateral: slip-angle curve, F = -mu*N * sin(atan(B * slip)).
       const slipAngle = Math.atan2(vLat, Math.max(Math.abs(vLong), 0.6));
-      let latMu = mu;
+      let latMu = mu * (surface?.gripScale ?? 1);
       if (handbrakeOn) latMu *= 0.45; // locked rears slide — that's the point
       const maxLat = latMu * load;
       let fLat = -maxLat * Math.sin(Math.atan(p.tireStiffness * slipAngle));

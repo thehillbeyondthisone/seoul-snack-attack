@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#211832">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='10' width='62' height='44' rx='8' fill='%23ff574f'/%3E%3Crect x='7' y='16' width='50' height='25' rx='3' fill='%23ffde48'/%3E%3Cpath d='M18 31H46' stroke='%23211832' stroke-width='12' stroke-linecap='round'/%3E%3Ccircle cx='18' cy='31' r='4' fill='white'/%3E%3Ccircle cx='46' cy='31' r='4' fill='white'/%3E%3C/svg%3E">
+  <title>Seoul Snack Attack — Midnight Delivery</title>
+  <link rel="stylesheet" href="./src/ui/mobile.css">
+  <link rel="stylesheet" href="./src/midnight/midnight.css">
+</head>
+<body>
+  <main id="app" aria-label="Seoul Snack Attack · Midnight Delivery"></main>
+  <section id="title" class="screen">
+    <div class="title-content">
+      <div class="brand">
+        <div class="station"><i>●</i> 목포 야간 방송 &nbsp; / &nbsp; MOKPO &nbsp; 00.00 FM</div>
+        <h1 aria-label="Seoul Snack Attack"><span>SEOUL</span><b>SNACK</b><b>ATTACK<span>!</span></b></h1>
+        <div id="mascot" aria-hidden="true"></div>
+        <div class="edition">MIDNIGHT DELIVERY</div>
+      </div>
+      <div id="load" role="status"><i></i><span id="load-label">Tuning in to Mokpo…</span></div>
+      <nav id="title-menu" aria-label="Title" hidden>
+        <button class="primary" id="begin" data-action="begin">Start your shift</button>
+        <div id="title-choices">
+          <button data-action="new" id="new" hidden>New game</button>
+          <button data-tab="controls">Controls</button>
+          <button data-tab="options">Options</button>
+          <button data-tab="credits">Credits</button>
+          <button data-action="language" lang="ko">한국어</button>
+        </div>
+        <p id="saved"></p>
+      </nav>
+    </div>
+    <p class="byline">야식 대소동 &nbsp; ✦ &nbsp; SEOUL SNACK ATTACK</p>
+  </section>
+  <section id="play-hud" aria-label="Courier" hidden inert>
+    <div id="docket">
+      <button id="mission" data-tab="orders">
+        <span id="chapter"></span><strong id="objective"></strong><span id="details"></span>
+      </button>
+      <button id="book" data-tab="journal"></button>
+    </div>
+    <nav id="corner">
+      <button id="minimap" data-tab="map" aria-label="Map"><canvas id="radar" width="400" height="400"></canvas><b>M</b></button>
+      <button id="pause" data-tab="pause" aria-label="Pause"><i></i><i></i></button>
+    </nav>
+    <div id="gps"><i>◆</i><span></span></div>
+    <div id="rally" hidden>
+      <b id="race-line"></b>
+      <div><i id="split"></i><span id="rival"></span><span id="driver"></span></div>
+      <small id="gap"></small>
+    </div>
+    <div id="cab">
+      <span id="sound-unlock" hidden>Click or press a key to enable sound</span>
+      <div id="speedometer"><b id="speed">0</b> <small id="units">KM/H</small></div>
+      <button id="tapes" aria-label="Tape deck"><span class="tape-icon"></span><span id="now"></span></button>
+    </div>
+    <div id="powers">
+      <div id="gear" hidden>
+        <button data-action="gear" id="equip"></button><button id="use" data-hold="ability">J</button>
+        <button data-action="gearRecall" aria-label="Recall gear" id="recall">L</button>
+      </div>
+      <div id="powers-row">
+        <button data-hold="trick" id="trick" hidden>Drift</button>
+        <button data-action="accept" id="disembark" hidden></button>
+        <button data-action="jumpPower" id="pop" hidden></button>
+        <button data-hold="bell" id="bell"></button>
+      </div>
+    </div>
+    <div id="context">
+      <div id="notice" role="status"></div>
+      <button id="interact" data-action="accept" hidden></button>
+      <button id="grab" data-action="grab" hidden>Grab</button>
+      <div id="teaching"></div>
+    </div>
+    <div id="show" aria-live="polite" hidden><div id="face"></div><div><b id="dj"></b><div id="line"></div></div></div>
+    <div id="award" hidden><span></span><b></b><small></small></div>
+    <div id="combo" hidden></div>
+  </section>
+  <section id="finale" class="screen" hidden>
+    <div class="score"><b>달빛 노래방</b><strong id="points">0</strong><small id="streak"></small></div>
+    <h2 id="response">Moon Karaoke</h2>
+    <div id="song">
+      <div id="chorus"><div class="left"></div>
+        <div id="lyrics"><div id="words" lang="ko"></div><div id="gloss"></div></div>
+        <div class="right"></div>
+      </div>
+      <div id="music-bar"><div id="target"></div></div>
+      <button id="sing" data-action="sing">Ring when the note hits the star</button>
+    </div>
+    <button id="break" data-tab="pause">Ⅱ</button>
+  </section>
+  <section id="menu" class="screen" hidden aria-label="Pause menu">
+    <div id="paper">
+      <header><span>야식 배달 &nbsp; / &nbsp; MIDNIGHT DELIVERY</span><button data-action="close" aria-label="Close menu">✕</button></header>
+      <nav id="tabs" aria-label="Navigation"></nav>
+      <div id="page"></div>
+    </div>
+  </section>
+  <div id="music-ui"></div>
+  <section id="error" class="screen" hidden role="alert">
+    <div><h2>We lost the signal.</h2><p id="why"></p><button class="primary" onclick="location.reload()">Try again</button></div>
+  </section>
+  <noscript>Enable JavaScript to play Seoul Snack Attack.</noscript>
+  <script>
+    // A failed module download happens before the game's own boot handler.
+    // The page load event also fires when a dependency couldn't be loaded.
+    window.addEventListener('load', function () {
+      if (document.getElementById('mascot').firstElementChild) return;
+      document.getElementById('title').hidden = true;
+      document.getElementById('why').textContent =
+        'Game files unavailable. Open Midnight.exe, keep its window open and try again. ' +
+        '게임 파일을 불러올 수 없어요. Midnight.exe를 실행한 뒤 창을 닫지 말고 다시 시도해 주세요.';
+      document.getElementById('error').hidden = false;
+    });
+  </script>
+  <script type="module" src="./src/midnight/main.js"></script>
+</body>
+</html>

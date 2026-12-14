@@ -1,0 +1,119 @@
+SEOUL SNACK ATTACK   /   MIDNIGHT DELIVERY
+Private offline play build for Windows
+
+Extract the ZIP. Double-click Play Midnight.cmd or Midnight.exe.
+Leave the console open. Type O and press Enter there to reopen a closed tab.
+To stop, close the game tab and press Enter at the empty console prompt.
+Play in one tab at a time. If another tab saves, you can keep a backup
+of this shift before reloading the latest one.
+If a browser tab does not open, go to http://127.0.0.1:5364/midnight.html
+
+YOUR FIRST NIGHT
+DJ Dal wants a late supper. Park at Patchwork Pocha, get out with F and
+press E at the door. Bring the food uphill to Moon Hotteok. There is time
+for detours. Ring Q by a singing face, or hold Q beside giant snacks to
+gather them and release to fling. See what happens near the kimchi jars.
+Each tape changes the charged throw, even when muted. Get two stamps
+to unlock K for a puffed-rice jump on foot or in the truck.
+
+Each singer paints a new truck design. The concert unlocks DJ Dal's.
+Pause and open Sign shop in Shift. Drag or hold A/D or LB/RB to turn
+the truck. Paint truck keeps the colors. Back cancels the preview.
+Your design is included in your progress backup.
+Try switching tapes while you hold Q. The track on the deck when you
+let go decides the throw. Ring for the percussion trio beside each singer.
+Watch the windows around the market when you ring.
+
+Call three singers, deliver supper and earn six stamps in all. Walk up
+to the Moon Hotteok door and press E to play the concert. After the
+show, keep exploring with double bell range. Find all 30 stamps in B.
+Fill the book to meet Daltokki. Pop again in midair for a second jump.
+After the concert, stop beside a group of snacks on an open road. Hold
+the bell for two seconds and release when the tiger swings to the middle.
+Check Shift for your biggest bite. You can turn the tiger off in Options.
+
+For extra cheese, hold Q near food and tap E (or hold the left stick
+button and tap X) before the tiger arrives. Let go, then brush more
+snacks with the cheese to tow up to five. Ring again to fling the lot.
+
+Try the bowling lane beside Moon Hotteok, challenge Gimbap from the
+truck with E at singer 6, or investigate a curious crate at the pocha.
+To race, face either way and beat Gimbap past the next two singers.
+Ring by singer 3 or 5, get out and press E to ride the steam across the
+hill. Steer with A/D to catch scallion rings. W speeds up, S slows down.
+
+Follow the fish pennants and lanterns on the south road. Pin Tidal flats on the
+map to find five lost bungeoppang. Cross each ripple or ring beside it.
+Ring again at singer 2 to bring them home. Next time you pop, look up!
+
+Pin Silver Hairtail Market on the southern road. Brush the hanging fish
+on foot or with your truck. Ring Q for the whole chorus. Different tape
+styles give the fish different tunes.
+
+Pin Salt Sauna and take the pink lantern lane west. Bounce three eggs
+into the blue bath. Try the bumper or kick one while on foot. Tap the
+bell to push an egg away or hold for half a second and release near it
+to aim for the bath. Turn the reward towel on or off in Options.
+Hold and release the bell in the bath to play again.
+
+Choose Last Octobus on the map. Stand on the nearest 08 footprints and
+press E (X on a controller) to board the Last Octobus. Ring Q or click
+the left stick to request a stop. Press E or X to jump off anywhere.
+Your order stays with you. R or Y brings you back to the truck.
+
+Pass all six singers in order and come back to the first one without
+leaving the truck. The game records laps up to six minutes. After a lap,
+open Shift while driving and choose Side A or Side B to race your ghost.
+Recordings stay in this browser. Backups include the times and fish rescue.
+
+WASD / arrows   Drive or walk                 P     Tape deck
+Space           Handbrake / jump / recover    M     Map
+F               Leave or enter the truck      R     Recover on road
+E               Use / pick up an order        C/V   Cockpit / camera angle
+H               Grab or throw the crate       Esc   Pause
+Shift / G       Sprint / dive on foot         B     Stamp book
+Shift           Hold while driving to look back. Release to face forward.
+Q               Ring / hold to fling          K     Pop jump
+O               Freeze for photo mode        Z     Shove a crate
+U               Hide HUD during play. Press U again or pause to restore.
+[ / ]           Previous / next tape          N     Play / pause tape
+
+Try F while driving faster than 10 km/h to bail out. Press Space or the
+controller's A button during the slide to get up when there's room.
+
+Press O during play or choose Photo mode from pause. Drag to orbit and
+scroll to zoom. F toggles a postcard frame. Space saves a local PNG.
+Choose English or 한국어 on the title screen or switch under Options.
+Options also has rain with wet handling, reduced motion, vibration and automatic
+karaoke timing. Automatic concerts unlock Feast mode but don't set records.
+Adjust look sensitivity, vertical inversion and chase centering in Options.
+The rear tray glows red when your soondae platter starts to spill.
+
+On foot, try 1 for the spring tray, 2 for the umbrella, 3 for the tow reel.
+Use J to deploy or hold your gear. L recalls or releases it. The Controls
+menu has the rest. For a calmer night, check Options before your first run.
+
+Playing on a standard controller? Use the D-pad and A to choose, B to go
+back and View to pause. Scroll a menu with the right stick. From pause,
+X opens the map and Y the stamp book. On foot, D-pad left shoves a crate.
+Tap the right stick to switch cameras. Hold it to look behind the truck.
+Play concert notes with X or a left stick click.
+Click the left stick for the bell. Y while exploring brings you
+back to the truck. While driving, D-pad down and RB change tapes.
+If the radio stays silent, click once in the game or
+press Shift to enable sound in your browser.
+
+Use a WebGL 2 browser with hardware acceleration and a Korean system font.
+The EXE serves the game from memory on this PC. No internet, Node.js, npm,
+admin access or external game server is needed. Use the same local address
+and browser profile to keep saved progress. Private browsing and clearing
+site data can erase that progress. Title screen > Options > Save backup
+exports your shift to a JSON file. Choose Load backup and review the
+summary before restoring. Settings and tape selection stay on each device.
+
+For troubleshooting, run Midnight.exe --no-browser from a terminal and
+open the address above manually. If port 5364 is busy, close any earlier
+Midnight window. The launcher never closes other apps or changes ports.
+
+The build is unsigned and for private play only. Read CREDITS.txt for
+source notices and unresolved redistribution permissions.

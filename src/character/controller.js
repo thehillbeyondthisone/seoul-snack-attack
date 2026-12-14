@@ -33,18 +33,24 @@ function horizontalDistance(a, b) {
 }
 
 export class PlayerCharacter {
-  constructor({ scene, city, phys, getVehicleDef, hud = null, gameplayProfile = 'normal' }) {
+  constructor({ scene, city, phys, getVehicleDef, hud = null, gameplayProfile = 'normal', propHandling = false }) {
     this.city = city;
     this.phys = phys;
     this.getVehicleDef = getVehicleDef;
     this.hud = hud;
     this.stunt = gameplayProfile === 'stunt';
+    // Neighborhood toys need carrying without enabling moving bailouts/dive.
+    this.propHandling = this.stunt || propHandling;
+    // Optional local equipment can supply bounded airborne movement settings.
+    // A normal courier never creates them, so existing worlds keep their feel.
+    this.locomotionModifiers = null;
     this.propFacade = null;
     this.heldProp = null;
     this.stuntTime = 0;
     this.tumbleImpact = 0;
     this.tumbleSide = 1;
     this.stuntCompleted = null;
+    this.onPlayAction = null;
     this.group = createCourierModel();
     this.group.visible = false;
     scene.add(this.group);
@@ -78,6 +84,9 @@ export class PlayerCharacter {
   }
 
   get isDriving() { return this.mode === 'driving'; }
+  get vehicleInReach() {
+    return this.phys.speedKmh<=EXIT_MAX_KMH && horizontalDistance(this.position,this.phys.meshPosition)<=ENTER_RANGE;
+  }
   get isOnFoot() { return this.mode === 'onFoot' || this.mode === 'entering'; }
   get isStunting() { return this.stunt && ['dive', 'tumble', 'recovering'].includes(this.state); }
   get activePosition() { return this.isDriving ? this.phys.meshPosition.clone() : this.position.clone(); }
@@ -183,8 +192,7 @@ export class PlayerCharacter {
   }
 
   beginEnterVehicle() {
-    if (this.mode !== 'onFoot' || this.isStunting || this.phys.speedKmh > EXIT_MAX_KMH) return false;
-    if (horizontalDistance(this.position, this.phys.meshPosition) > ENTER_RANGE) return false;
+    if (this.mode !== 'onFoot' || this.isStunting || !this.vehicleInReach) return false;
     const candidates = this._vehicleSideCandidates();
     if (!candidates.length) return false;
     candidates.sort((a, b) => a.distanceToSquared(this.position) - b.distanceToSquared(this.position));
@@ -219,6 +227,7 @@ export class PlayerCharacter {
     this.stuntTime = 0;
     this.tumbleImpact = 0;
     this.grounded = true;
+    this.onPlayAction?.('reset');
   }
 
   _resolveVehicleOverlap() {
@@ -299,31 +308,40 @@ export class PlayerCharacter {
       this.stuntTime = 0;
       this.tumbleImpact = 0;
       this.jumpBuffer = 0;
+      this.onPlayAction?.('dive');
     }
-    if (this.stunt && input.pressed('shove') && !this.isStunting) {
+    if (this.propHandling && input.pressed('shove') && !this.isStunting) {
       const direction = _wish.lengthSq() > 0.04 ? _wish.clone().normalize()
         : new THREE.Vector3(Math.sin(this.heading), 0, Math.cos(this.heading));
-      this.propFacade?.shove?.(this.position, direction, 1.6);
+      const hits = this.propFacade?.shove?.(this.position, direction, 1.6) || 0;
+      this.onPlayAction?.('shove', { hits });
     }
-    if (this.stunt && this.mode === 'onFoot' && !this.isStunting && input.pressed('grab')) {
+    if (this.propHandling && this.mode === 'onFoot' && !this.isStunting && input.pressed('grab')) {
       const direction = _wish.lengthSq() > 0.04 ? _wish.clone().normalize()
         : new THREE.Vector3(Math.sin(this.heading), 0, Math.cos(this.heading));
       if (this.heldProp != null) {
+        const handle = this.heldProp;
         this._dropHeld(direction.clone().addScaledVector(new THREE.Vector3(0, 1, 0), 0.25));
+        this.onPlayAction?.('throw', { handle });
         this.hud?.toast?.('던졌습니다!', 'THROW!');
       } else {
         const candidate = this.propFacade?.findGrabCandidate?.(this.position, direction);
         if (candidate && this.propFacade.grab(candidate.handle)) {
           this.heldProp = candidate.handle;
+          this.onPlayAction?.('grab', { handle: candidate.handle });
           this.hud?.toast?.('집었습니다', 'Carry it · H / D-pad down to throw');
         }
       }
     }
 
     const sprinting = input.held('sprint') && axes.y > 0.1;
-    const targetSpeed = sprinting ? SPRINT_SPEED : WALK_SPEED;
+    const movement = !this.grounded && !this.isStunting ? this.locomotionModifiers : null;
+    const targetSpeed = Number.isFinite(movement?.airSpeed)
+      ? THREE.MathUtils.clamp(movement.airSpeed, 0, 10)
+      : sprinting ? SPRINT_SPEED : WALK_SPEED;
     _wish.multiplyScalar(targetSpeed);
-    const response = this.isStunting ? 0.7 : this.grounded ? (sprinting ? 8.5 : 11.5) : 2.3;
+    const response = this.isStunting ? 0.7 : this.grounded ? (sprinting ? 8.5 : 11.5)
+      : Number.isFinite(movement?.airResponse) ? THREE.MathUtils.clamp(movement.airResponse, .1, 12) : 2.3;
     const blend = 1 - Math.exp(-dt * response);
     this.velocity.x += (_wish.x - this.velocity.x) * blend;
     this.velocity.z += (_wish.z - this.velocity.z) * blend;
@@ -334,7 +352,12 @@ export class PlayerCharacter {
       this.coyote = 0;
       this.jumpBuffer = 0;
     }
-    this.velocity.y -= GRAVITY * dt;
+    const gravityScale = Number.isFinite(movement?.gravityScale)
+      ? THREE.MathUtils.clamp(movement.gravityScale, .05, 2) : 1;
+    this.velocity.y -= GRAVITY * gravityScale * dt;
+    if (Number.isFinite(movement?.maxFallSpeed)) {
+      this.velocity.y = Math.max(this.velocity.y, -THREE.MathUtils.clamp(movement.maxFallSpeed, .5, 30));
+    }
 
     _impactVelocity.copy(this.velocity);
     _attempt.copy(this.position).addScaledVector(this.velocity, dt);
@@ -350,6 +373,7 @@ export class PlayerCharacter {
     this._resolveVehicleOverlap();
     if (this.stunt && this.isStunting) {
       const propContacts = this.propFacade?.contactCharacter?.(this.position, this.velocity, 0.42, dt) || 0;
+      if (propContacts > 0 && this.state !== 'recovering') this.onPlayAction?.('impact', { propContacts });
       this.stuntTime += dt;
       if (this.state === 'dive' && (hit.contacts > 0 || propContacts > 0 || (this.grounded && wasFalling))) {
         const lostSpeed = _impactVelocity.distanceTo(this.velocity);
@@ -365,6 +389,7 @@ export class PlayerCharacter {
         this.state = 'idle';
         this.stuntTime = 0;
         this.stuntCompleted?.();
+        this.onPlayAction?.('recover');
       }
     }
 
@@ -403,12 +428,12 @@ export class PlayerCharacter {
       speed, state: this.state, grounded: this.grounded, turn: this.turnRate,
       impact: this.tumbleImpact, tumbleSide: this.tumbleSide,
     });
-    const near = horizontalDistance(this.position, this.phys.meshPosition) <= ENTER_RANGE;
+    const near = this.vehicleInReach;
     const facing = _world.set(Math.sin(this.heading), 0, Math.cos(this.heading));
-    const candidate = this.stunt && this.mode === 'onFoot' && !this.isStunting && this.heldProp == null
+    const candidate = this.propHandling && this.mode === 'onFoot' && !this.isStunting && this.heldProp == null
       ? this.propFacade?.findGrabCandidate?.(this.position, facing) : null;
-    if (this.mode === 'onFoot' && !this.isStunting && (this.heldProp != null || candidate || (near && this.phys.speedKmh <= EXIT_MAX_KMH))) {
-      const vehicleText = near && this.phys.speedKmh <= EXIT_MAX_KMH
+    if (this.mode === 'onFoot' && !this.isStunting && (this.heldProp != null || candidate || near)) {
+      const vehicleText = near
         ? document.body.classList.contains('touch-controls-active')
           ? '문 아이콘 · TAP THE DOOR ICON TO ENTER'
           : 'F / B · ENTER VEHICLE' : '';

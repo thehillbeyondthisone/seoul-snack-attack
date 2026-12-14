@@ -4,7 +4,7 @@ import GUI from 'lil-gui';
 import { VEHICLES, VEHICLE_IDS, DEFAULT_VEHICLE } from '../game/data/vehicles.js';
 import { DIVE_RAMP, DIVE_RAMP_HEADING } from '../world/dive-ramp.js';
 import { HUD, cssHex } from '../world/data/color-bible.js';
-import { DEBUG_DESTINATIONS, destinationUrl } from './debug-destinations.js';
+import { DEBUG_DESTINATIONS, REVIEW_DESTINATIONS, destinationUrl } from './debug-destinations.js';
 
 const SETTINGS_KEY = 'seoul-snack-attack-debug-settings-v1';
 const STUNT_SETTINGS_KEY = 'seoul-snack-attack-stunt-debug-settings-v1';
@@ -55,7 +55,7 @@ function migrateMapConvention(settings) {
 }
 
 export function initDebug({ orders, rain, phys, player, onFootCam, post, van, cam, city, scene, timeOfDay, vehicleDef, hud, gameplayProfile = 'normal', restartPrototype = null }) {
-  activeSettingsKey = gameplayProfile === 'stunt' ? STUNT_SETTINGS_KEY : SETTINGS_KEY;
+  activeSettingsKey = city.metadata?.harborRoutes ? 'seoul-snack-attack-harbor-routes-debug-v1' : city.metadata?.harborStudy ? 'seoul-snack-attack-harbor-study-debug-v1' : gameplayProfile === 'stunt' ? STUNT_SETTINGS_KEY : SETTINGS_KEY;
   const settings = migrateMapConvention(loadSettings());
   const persist = (section, source, keys) => () => copySettings(settings, section, source, keys);
   const gui = new GUI({ title: '서울 스낵 어택 디버그 · Debug' });
@@ -109,11 +109,11 @@ export function initDebug({ orders, rain, phys, player, onFootCam, post, van, ca
   let weatherState = null;
   let mapState = null;
 
-  // ---- Night tour --------------------------------------------------------
+  // ---- Locations --------------------------------------------------------
   // Cyan is navigation everywhere in the colour bible, including developer
   // navigation. Keep this folder open so the useful review scenes are the
   // first thing a person sees after pressing backtick.
-  const gTour = gui.addFolder('야식 투어 · Night tour');
+  const gTour = gui.addFolder('장소 · Locations');
   const tourTitle = gTour.domElement.querySelector(':scope > .title');
   if (tourTitle) tourTitle.style.borderLeft = `3px solid ${cssHex(HUD.nav)}`;
   const tourActions = {};
@@ -122,7 +122,15 @@ export function initDebug({ orders, rain, phys, player, onFootCam, post, van, ca
     tourActions[action] = () => { location.href = destinationUrl(location.href, destination); };
     const controller = gTour.add(tourActions, action).name(destination.label);
     controller.domElement.style.borderLeft = `2px solid ${cssHex(HUD.nav)}`;
+    controller.domElement.title = destination.description;
   }
+  const gReview = gTour.addFolder('제작과 점검 · Studio & review');
+  for (const destination of REVIEW_DESTINATIONS) {
+    const action = `go_${destination.id.replaceAll('-', '_')}`;
+    tourActions[action] = () => { location.href = destinationUrl(location.href, destination); };
+    gReview.add(tourActions, action).name(destination.label);
+  }
+  gReview.close();
 
   // ---- Game -------------------------------------------------------------
   const gGame = gui.addFolder('게임 · Game');
@@ -135,21 +143,8 @@ export function initDebug({ orders, rain, phys, player, onFootCam, post, van, ca
   gGame.add(orders, 'freezeTimers').name('타이머 정지 · Freeze timers')
     .onChange(persist('game', orders, ['freezeTimers']));
 
-  // World picker. Like the vehicle picker below, swapping live would mean
-  // rebuilding collision, routing and every consumer that captured the city at
-  // boot, so this reloads with ?world= instead and preserves the other flags.
-  const worldNow = new URL(location.href).searchParams.get('world') || 'expanse2';
-  gGame.add({ world: worldNow }, 'world', {
-    '절차 회로 · Classic circuit': 'proc',
-    '서울 전역 (이전) · Previous Expanse': 'expanse',
-    '서울 전역 (현행) · Expanse rebuild (current)': 'expanse2',
-    '반복 블록 · Authored block': 'block',
-  }).name('도시 · World').onChange((id) => {
-    if (id === worldNow) return;
-    const url = new URL(location.href);
-    url.searchParams.set('world', id);
-    location.href = url.toString();
-  });
+  // World changes go through Locations, which clears incompatible route flags.
+  // Legacy worlds remain explicit URL / CLI profiles rather than a second picker.
   gGame.close();
 
   // ---- Weather ------------------------------------------------------------

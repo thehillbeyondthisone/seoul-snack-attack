@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Yangpyeong — real geography driving study</title>
+  <style>
+    :root{color-scheme:dark;font-family:Segoe UI,system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:#192b38;color:#f4f2e7;overflow:hidden}canvas{display:block}
+    #panel{position:fixed;top:18px;left:18px;max-width:390px;max-height:calc(100vh - 90px);overflow:auto;background:#14242aeb;border:1px solid #ffffff25;border-radius:12px;padding:18px;z-index:4}
+    h1{font-size:23px;margin:0 0 8px;font-weight:600}p{font-size:14px;line-height:1.5;margin:8px 0;color:#cbd6cd}#status{font-size:15px;color:#ffd28d;min-height:24px}#speed{font-size:32px;font-variant-numeric:tabular-nums;margin:10px 0}
+    .buttons{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}button,select{font:inherit;font-size:13px;padding:8px 10px;color:inherit;background:#2c4347;border:1px solid #62776f;border-radius:6px;cursor:pointer}button:hover{background:#47625b}button:disabled,select:disabled{opacity:.45;cursor:wait}label{font-size:13px;display:block;margin-top:12px}select{display:block;width:100%;margin-top:5px}#profile-note{font-size:12px}summary{cursor:pointer;font-size:13px;color:#d9e6d5}.driving .intro{display:none}.driving h1{font-size:17px}.driving #speed{margin:5px 0}.driving #panel{padding:12px;max-width:260px}.driving #status,.driving #instructions{font-size:12px}
+    #credits{position:fixed;bottom:0;left:0;right:0;padding:7px 14px;font-size:10px;line-height:1.4;color:#d3ded7;background:#122128dd;z-index:3}a{color:#c6e4ec}#load-error{color:#ffbd9d}
+    #route-map{position:fixed;right:16px;bottom:58px;width:180px;height:auto;z-index:3;border:1px solid #ffffff30;border-radius:9px;pointer-events:none}
+    #job{position:fixed;top:18px;right:16px;width:310px;padding:14px;background:#14242aeb;border:1px solid #ffffff25;border-radius:12px;z-index:4}
+    #job-title{margin:0;font-size:16px;font-weight:650}#job-detail,#job-prompt,#job-result{font-size:12px;line-height:1.45;margin:7px 0}#job-detail{color:#cbd6cd}#job-prompt{color:#ffe0ac}#job-result{color:#a9eed0}#job-timer{font-size:20px;font-variant-numeric:tabular-nums;color:#a9eed0}#job [id]:empty{display:none}#job .buttons{margin-top:8px}#job button{font-size:12px;padding:6px 8px}#job button:disabled{cursor:default}.driving #job{width:285px;padding:11px}.driving #job-title{font-size:14px}
+    #river-physics{border-top:1px solid #ffffff25;margin-top:10px;padding-top:9px}#river-physics h2{font-size:14px;margin:0}#physics-note{font-size:12px;line-height:1.4;margin:6px 0}#river-physics button{font-size:12px;padding:7px 8px}#river-physics button:disabled{cursor:default}
+    #terrace-jump{border-top:1px solid #ffffff25;margin-top:10px;padding-top:9px}#terrace-jump h2{font-size:14px;margin:0;color:#f2c570}#terrace-jump p{font-size:12px;line-height:1.4;margin:6px 0}#terrace-jump button{font-size:12px;padding:7px 8px}#terrace-jump button:disabled{cursor:default}#terrace-live{font-variant-numeric:tabular-nums;color:#f5d995}#terrace-result{color:#a9eed0}#terrace-best{color:#cbd6cd}#terrace-jump [id]:empty{display:none}#terrace-jump[data-state="airborne"] #terrace-live{color:#fff5ce;font-weight:700}#terrace-jump[data-state="result"] h2{color:#a9eed0}
+    @media(max-width:600px){#panel{top:8px;left:8px;max-width:330px;padding:12px;max-height:80vh;overflow:auto}h1{font-size:19px}#credits{font-size:8px}#speed{font-size:26px}#route-map{width:115px;right:8px;bottom:72px}}
+    @media(max-width:600px){#job,.driving #job{top:auto;bottom:72px;left:8px;right:8px;width:auto;max-height:29vh;overflow:auto;padding:10px}#job .buttons{display:inline-flex}#route-map{bottom:calc(82px + 29vh)}.driving #panel{max-width:230px}}
+  </style>
+</head>
+<body>
+  <section id="panel" aria-label="Driving study controls">
+    <h1>Yangpyeong · valley drive</h1>
+    <div id="status" role="status">Loading the real terrain…</div>
+    <div id="speed" aria-live="off">Terrain overview</div>
+    <details id="options" open><summary>Road &amp; handling controls</summary>
+    <p class="intro">7.23 km river and hill circuit. Three small shop courts, wide bends and room to accelerate.</p>
+    <p class="intro">14 m through road · grades around 6%. OSM riverside, an authored hill return and imported Copernicus terrain.</p>
+    <label for="handling">Truck handling</label>
+    <select id="handling" disabled><option value="rural">Rural truck · FC5 inspired</option><option value="previous">Previous setup</option></select>
+    <p id="profile-note">Softer suspension · deliberate pedals · progressive steering. Switching stops and resets the truck here.</p>
+    <div class="buttons">
+      <button id="drive" disabled>Drive circuit</button><button id="reverse" disabled>Reverse circuit</button><button id="hill" disabled>Start in hills</button><button id="overview" disabled>Terrain overview</button>
+      <button id="river-market" disabled>Visit River Market</button><button id="hill-village" disabled>Visit Hill Village</button><button id="orchard-court" disabled>Visit Orchard Court</button>
+      <button id="strip" disabled>Original riverside strip</button>
+      <button id="course" disabled>Suspension course</button><button id="view" disabled>View: chase</button>
+      <button id="wet" disabled>Road grip: dry</button><button id="detail" disabled>Surface detail: on</button><button id="reset" disabled>Reset to road</button>
+    </div>
+    <p class="intro">Controller: RT/LT pedals · left stick steer · A handbrake · Y reset · right-stick click cockpit · D-pad up chase height.</p>
+    </details>
+    <section id="terrace-jump" aria-label="Terrace Air jump challenge">
+      <h2>Terrace Air · jump &amp; stop</h2>
+      <div class="buttons"><button id="terrace-visit" disabled>Try terrace jump</button><button id="terrace-retry" disabled>Retry run</button></div>
+      <p id="terrace-note" role="status">Loading the real-terrain terrace…</p>
+      <p>35–45 km/h at the ramp. Lift off, land, then brake. Stop before backing into the turn bay, or retry.</p>
+      <p id="terrace-live" aria-live="off"></p>
+      <p id="terrace-result" role="status"></p>
+      <p id="terrace-best"></p>
+    </section>
+    <section id="river-physics" aria-label="River Market physics area">
+      <h2>River Market · cones &amp; bins</h2>
+      <div class="buttons"><button id="physics-visit" disabled>Visit physics area</button><button id="physics-reset" disabled>Reset cones &amp; bins</button></div>
+      <p id="physics-note" role="status">Loading 10 cones and 2 bins…</p>
+    </section>
+    <p id="instructions">Drag to orbit · scroll to zoom · right-drag to pan</p>
+    <p id="load-error" role="alert"></p>
+  </section>
+  <section id="job" aria-label="Valley delivery">
+    <h2 id="job-title">River Market → Hill Village</h2>
+    <p id="job-detail">Collect at Patchwork Pocha. Deliver to Moon Hotteok in the hills.</p>
+    <div id="job-timer" aria-live="off"></div>
+    <p id="job-prompt" role="status">Start a delivery, park, then walk to the shop door.</p>
+    <p id="job-result" role="status"></p>
+    <div class="buttons">
+      <button id="start-delivery" disabled>Start delivery</button>
+      <button id="free-drive" disabled>Free drive</button>
+      <button id="job-interact" disabled>Collect order</button>
+    </div>
+  </section>
+  <canvas id="route-map" width="230" height="335" aria-label="River and hill circuit map with three shop districts and Terrace Air"></canvas>
+  <footer id="credits">
+    Roads: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors · ODbL</a>.
+    Terrain: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+    <a href="https://registry.opendata.aws/copernicus-dem/" target="_blank" rel="noreferrer">30 m DSM source</a> · authored hill return, shop courts and graded terrace surfaces; adapted road heights and widths.
+  </footer>
+  <script type="module" src="/src/dev/geodata-study.js"></script>
+</body>
+</html>

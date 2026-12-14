@@ -1,0 +1,18 @@
+{
+  "id": "valley-pine",
+  "bounds": [
+    [
+      -2.417992115020752,
+      -0.08233529329299927,
+      -2.3793752193450928
+    ],
+    [
+      2.474911689758301,
+      8.878311157226562,
+      2.2792463302612305
+    ]
+  ],
+  "collision": [],
+  "source": "Original Seoul Snack Attack Blender scenery",
+  "polygonCount": 431
+}

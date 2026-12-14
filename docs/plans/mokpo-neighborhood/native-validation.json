@@ -1,0 +1,51 @@
+{
+  "automated": true,
+  "probes": 1020,
+  "maxHeightError": 0.0759210647876074,
+  "laps": [
+    {
+      "direction": 1,
+      "wet": 0,
+      "complete": true,
+      "maxError": 1.471,
+      "maxTilt": 13.02,
+      "air": 0,
+      "peak": 29.2
+    },
+    {
+      "direction": -1,
+      "wet": 0,
+      "complete": true,
+      "maxError": 1.434,
+      "maxTilt": 11.04,
+      "air": 0,
+      "peak": 28.9
+    },
+    {
+      "direction": 1,
+      "wet": 1,
+      "complete": true,
+      "maxError": 1.438,
+      "maxTilt": 13.03,
+      "air": 0,
+      "peak": 29.2
+    },
+    {
+      "direction": -1,
+      "wet": 1,
+      "complete": true,
+      "maxError": 1.404,
+      "maxTilt": 10.79,
+      "air": 0,
+      "peak": 28.9
+    }
+  ],
+  "suppressedFootprints": [
+    "6d2293a1-eb3c-4cb0-9b69-e01b9b4cb793",
+    "939f4399-bf70-482a-999a-add5fcfc32bc",
+    "7d092425-246a-4cb9-9df1-ced947185e93",
+    "980294aa-f852-4ec4-8c80-6d44ea466d45",
+    "cd5bde42-e320-41e9-ab65-144ff6b0e17c",
+    "e87883e9-b8a4-4584-95c1-e5bb88a0fcb1"
+  ]
+}

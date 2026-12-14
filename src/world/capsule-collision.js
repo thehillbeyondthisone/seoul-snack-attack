@@ -14,7 +14,6 @@ const _correction = new THREE.Vector3();
 const _segmentBox = new THREE.Box3();
 const _worldBox = new THREE.Box3();
 const _cellBox = new THREE.Box3();
-const _startPosition = new THREE.Vector3();
 const _horizontalCorrection = new THREE.Vector3();
 const _down = new THREE.Vector3(0, -1, 0);
 const _axisLocal = new THREE.Vector3();
@@ -43,7 +42,7 @@ export function resolveCapsule(city, position, velocity, {
   let grounded = false;
   let contacts = 0;
   let largestCorrection = 0;
-  _startPosition.copy(position);
+  _horizontalCorrection.set(0,0,0);
 
   if (!grid || !bvh) return { grounded, contacts, correction: 0 };
 
@@ -95,6 +94,13 @@ export function resolveCapsule(city, position, velocity, {
       if (_correction.y > 0.001 && velocity.y <= 0) grounded = true;
       position.add(_correction);
       const normal = _correction.normalize();
+      // Only wall contacts contribute to the final horizontal seam guard.
+      // A walkable ramp also pushes uphill motion back slightly; treating
+      // that floor correction as a wall erased all forward speed at its toe.
+      if(normal.y<.45){
+        _horizontalCorrection.x+=normal.x*amount;
+        _horizontalCorrection.z+=normal.z*amount;
+      }
       const into = velocity.dot(normal);
       if (into < 0) velocity.addScaledVector(normal, -into);
       movedThisPass = true;
@@ -120,7 +126,6 @@ export function resolveCapsule(city, position, velocity, {
   // Several triangles can contribute small corrections with slightly different
   // normals. Remove the final aggregate inward component as well, otherwise a
   // capsule can retain a fraction of its wallward speed and buzz along seams.
-  _horizontalCorrection.subVectors(position, _startPosition).setY(0);
   if (_horizontalCorrection.lengthSq() > 1e-8) {
     _horizontalCorrection.normalize();
     const into = velocity.dot(_horizontalCorrection);

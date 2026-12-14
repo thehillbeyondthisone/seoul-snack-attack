@@ -110,11 +110,14 @@ loadretry.addEventListener('click', () => location.reload());
 
 async function boot() {
   const qp = new URLSearchParams(location.search);
+  const harborStudy = qp.get('world') === 'harbor';
   const gameplayProfile = qp.get('gameplay') === 'stunt'
-    && ((qp.get('world') === 'pilot' && qp.get('building') === 'stunt-block') || qp.get('world') === 'proc')
+    && ((qp.get('world') === 'pilot' && qp.get('building') === 'stunt-block') || qp.get('world') === 'proc' || harborStudy)
     ? 'stunt' : 'normal';
   const stunt = gameplayProfile === 'stunt';
-  const saveKey = stunt ? STUNT_SAVE_KEY : undefined;
+  const courierPlaygroundEnabled = stunt && ((qp.get('world') === 'pilot'
+    && qp.get('building') === 'stunt-block') || harborStudy) && qp.get('foot') === 'playground';
+  const saveKey = harborStudy ? (qp.get('harbor')==='routes'?'snack-attack-harbor-routes-save-v1':'snack-attack-harbor-study-save-v1') : stunt ? STUNT_SAVE_KEY : undefined;
   setLoadingProgress(2, '렌더러 시작 중 · Starting renderer');
 
   // ---- Which vehicle -------------------------------------------------------
@@ -136,7 +139,7 @@ async function boot() {
   // and promoted only at M6 (see CITY-REBUILD.md). `?world=block` keeps the
   // authored repeating Seoul block available for regression comparison.
   const requestedWorld = qp.get('world');
-  const worldId = ['proc', 'block', 'expanse', 'expanse2', 'pilot', 'town'].includes(requestedWorld)
+  const worldId = ['proc', 'block', 'expanse', 'expanse2', 'pilot', 'town', 'harbor'].includes(requestedWorld)
     ? requestedWorld
     : 'expanse2';
   // Both kilometre-scale worlds need the far plane pushed out or the ring
@@ -155,8 +158,8 @@ async function boot() {
     camera.updateProjectionMatrix();
   }
   const [city, firstVehicle] = await Promise.all([
-    worldId === 'pilot'
-      ? loadBuildingPilot(scene, manager, renderer, setLoadingProgress)
+    worldId === 'pilot' || worldId === 'harbor'
+      ? loadBuildingPilot(scene, manager, renderer, setLoadingProgress, {harbor:harborStudy})
       : worldId === 'block'
       ? loadCity(scene, manager, 'assets/world/seoul-block.glb', renderer, setLoadingProgress)
       : worldId === 'town'
@@ -199,7 +202,7 @@ async function boot() {
   // Authored-block dressing is only for `?world=block`. The procedural city
   // labels shops with Hangul neon from the colour bible.
   let district = null;
-  if (worldId === 'proc' || worldId === 'pilot' || worldId === 'town' || kilometreWorld) {
+  if (worldId === 'proc' || worldId === 'pilot' || worldId === 'town' || worldId === 'harbor' || kilometreWorld) {
     console.log(
       `world: ${worldId} — ${city.stats.buildings} buildings, ` +
       `${city.pickupSites?.length || 0} labelled shops, ` +
@@ -362,33 +365,45 @@ async function boot() {
   const orders = new (stunt ? StuntOrders : Orders)({ scene, city, phys, hud, camera, audio, player, gameplayProfile, saveKey });
   const overdub = stunt ? new OverdubPowerup() : null;
   const overdubVisuals = stunt ? new OverdubVisuals({ scene, city, soundtrack, preset: qp.get('overdubPreset') }) : null;
-  let overdubMode = stunt
+  let overdubMode = harborStudy ? 'off' : stunt
     ? (localStorage.getItem('snack-attack-stunt-overdub-v1') || (graphicsQuality.mobile || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'gentle' : 'full'))
     : 'off';
   if (!['full', 'gentle', 'off'].includes(overdubMode)) overdubMode = 'full';
   if (stunt) orders.overdub = overdub;
   let overdubButton = null;
   let overdubModeButton = null;
+  let overdubPreparing = false;
   const refreshOverdubControls = () => {
     if (!overdubButton) return;
-    const label = overdub.active ? `OVERDUB · ${Math.ceil(overdub.remaining)}s`
-      : overdub.charges ? 'K / MENU · ACTIVATE OVERDUB' : 'OVERDUB · SPENT';
+    const label = overdubPreparing ? 'OVERDUB · LOADING VISUALS…'
+      : overdub.active ? `OVERDUB · ${Math.ceil(overdub.remaining)}s`
+        : overdub.charges ? 'K / MENU · ACTIVATE OVERDUB' : 'DELIVER TO RECHARGE';
     if (overdubButton.textContent !== label) overdubButton.textContent = label;
-    overdubButton.disabled = overdub.active || !overdub.charges;
+    overdubButton.disabled = overdubPreparing || overdub.active || !overdub.charges;
     overdubButton.setAttribute('aria-pressed', String(overdub.active));
     overdubModeButton.textContent = `VISUALS · ${overdubMode.toUpperCase()}`;
     if (qp.get('overdub') === 'review') {
       overdubButton.dataset.visualReady = String(overdubVisuals.ready);
       overdubButton.dataset.visualFrames = String(overdubVisuals.frames);
-      overdubButton.dataset.roadOpacity = String(overdubVisuals.roadFilm?.material.opacity ?? 0);
+      overdubButton.dataset.roadOpacity = String(overdubVisuals.roadFilm?.material.uniforms.fade.value ?? 0);
+      overdubButton.dataset.washVisible = String(overdubVisuals.roadWash?.visible);
+      overdubButton.dataset.groupVisible = String(overdubVisuals.group.visible);
+      overdubButton.dataset.visualMode = overdubMode;
       overdubButton.dataset.visualError = String(overdubVisuals.error || '');
     }
   };
   const activateOverdub = async () => {
-    if (!overdub || orders.paused || orders.state === 'result' || overdub.active || !overdub.charges) return;
-    if (overdubMode === 'full') await overdubVisuals.prepare();
+    if (!overdub || overdubPreparing || orders.paused || orders.state === 'result' || overdub.active || !overdub.charges) return;
+    if (overdubMode === 'full') {
+      overdubPreparing = true;
+      refreshOverdubControls();
+      await overdubVisuals.prepare();
+      overdubPreparing = false;
+      refreshOverdubControls();
+    }
     if (orders.paused || orders.state === 'result') return;
     if (overdub.activate()) {
+      overdubVisuals.begin();
       hud.toast('오버더브', 'Overdub — style rewards doubled for 30 seconds', 'win');
       refreshOverdubControls();
     }
@@ -402,8 +417,8 @@ async function boot() {
   if (stunt) {
     const panel = document.createElement('div');
     panel.id = 'stunt-prototype-controls';
-    panel.style.cssText = 'position:fixed;left:16px;top:16px;z-index:45;padding:9px 11px;background:#07131ddf;color:#eef4ff;border:1px solid #29e6ff;border-radius:5px;font:12px Segoe UI';
-    panel.innerHTML = '<strong>STUNT DELIVERY PROTOTYPE</strong><br>E / X use at door · F / B exit or bail<br>Q / LT dive · G / RT shove · H / D-down grab or throw<br>Space / A recover · <button data-restart>Restart prototype</button> <a data-regular href="?world=expanse2&intro=off" style="color:#29e6ff">Regular game</a>';
+    panel.style.cssText = 'position:fixed;left:16px;top:16px;z-index:45;max-width:calc(100vw - 54px);padding:9px 11px;background:#07131ddf;color:#eef4ff;border:1px solid #7e639d;border-radius:5px;font:12px/1.5 Segoe UI';
+    panel.innerHTML = '<style>#stunt-prototype-controls button {background:#242033;color:#f0e6ff;border:1px solid #806791;border-radius:4px;padding:5px 8px;font:600 11px Segoe UI;cursor:pointer} #stunt-prototype-controls button:disabled {opacity:.6;cursor:default} #stunt-prototype-controls summary {cursor:pointer;color:#bdcada} #stunt-prototype-controls details[open] {padding-bottom:5px}</style><strong>SNACK STREET + OVERDUB</strong><br><span style="color:#d3bbed">K / Menu: Overdub · P: tape deck · E / X: order</span><details style="margin-top:4px"><summary>How to play &amp; restart</summary>Overdub: 30 seconds of colour + double style pay.<br>Complete a delivery to recharge.<br>E / X collect at door on foot · F / B exit truck<br>Q / LT dive · G / RT shove · H / D-down grab or throw<br>F / B while moving: bail · Space / A recover<br><button data-restart>Restart street</button> <a data-regular href="?world=expanse2&intro=off" style="color:#29e6ff">Seoul City</a></details>';
     panel.querySelector('[data-restart]').addEventListener('click', () => restartPrototype());
     panel.append(orders.stylePanel);
     const tapeControls = document.createElement('div');
@@ -419,9 +434,21 @@ async function boot() {
       refreshOverdubControls();
     });
     panel.append(tapeControls);
+    if (harborStudy) {
+      panel.querySelector('strong').textContent = city.metadata.harborRoutes?'NARU HARBOR · ROUTE PLAYGROUND':'HARBOR TERRACES · LAYOUT STUDY';
+      tapeControls.style.display = 'none';
+      panel.querySelector('span').textContent = 'E / X order · F / B truck · Q / LT dive · G / RT shove · H grab/throw';
+      const harborUrl='?world=harbor'+(city.metadata.harborRoutes?'&harbor=routes':'')+'&gameplay=stunt&intro=off&time=day&rain=off';
+      panel.querySelector('details').innerHTML='<summary>How to play &amp; restart</summary>Park, leave the truck, collect at the shop door.<br>E / X collect or deliver · F / B exit or enter<br>On foot: Q dive · G shove · H grab or throw<br><button data-restart>Restart harbor</button> <a href="'+harborUrl+'&foot=playground" style="color:#29e6ff">Clock out: toy courts</a>';
+      panel.querySelector('[data-restart]').addEventListener('click',()=>restartPrototype());
+    }
     if (qp.get('overdub') === 'review') {
       overdubVisuals.canvas.style.cssText = 'display:block;width:108px;height:108px;margin-top:6px;border:1px solid #29e6ff66';
-      panel.append(overdubVisuals.canvas);
+      const source = document.createElement('details');
+      source.style.marginTop = '6px';
+      source.innerHTML = '<summary>MilkDrop source image</summary>';
+      source.append(overdubVisuals.canvas);
+      panel.append(source);
     }
     document.body.append(panel);
     refreshOverdubControls();
@@ -460,8 +487,9 @@ async function boot() {
   let settingsPaused = false;
   let cassettePaused = false;
   let backgroundPaused = document.hidden;
+  let overdubReview = null;
   const syncOverlayPause = () => {
-    const paused = backgroundPaused || onboardingPaused || garagePaused || mapPaused || settingsPaused || cassettePaused;
+    const paused = backgroundPaused || onboardingPaused || garagePaused || mapPaused || settingsPaused || cassettePaused || !!overdubReview?.frozen;
     orders.setPaused?.(paused);
     input.setTouchSuspended(paused);
   };
@@ -511,6 +539,7 @@ async function boot() {
       collisionHalf: nextDef.collisionHalf,
       bumperY: nextDef.bumperY,
     });
+    if (stunt && nextDef.id === 'pocha') Object.assign(phys.params, STUNT_POCHA_PARAMS);
     phys.attach(next);
     van = next;
     van.makeover?.setEnabled(orders.save.truckMakeover);
@@ -634,8 +663,24 @@ async function boot() {
   const warmQueue = [];
 
   let props = null;
+  let courierPlayground = null;
+  let harborBowling = null;
+  let harborCourtyard = null;
+  if(city.metadata?.courtyard){
+    const { HarborCourtyard }=await import('./game/harbor-courtyard.js');
+    harborCourtyard=new HarborCourtyard({city,player,orders,hud,audio});
+    if(stunt&&qp.get('foot')==='courtyard'){
+      const l=city.metadata.courtyard;orders.freePlay();
+      phys.place(new THREE.Vector3(...l.parking),Math.PI/2);
+      player._setMode('onFoot');player.state='idle';player.position.fromArray(l.route[0]);
+      player.position.y=city.findGround(player.position.x,player.position.z)?.point.y??player.position.y;
+      player.group.position.copy(player.position);player.velocity.set(0,0,0);player.grounded=true;
+      onFootCam.setHeading(0);
+    }
+  }
   function restartPrototype() {
     if (!stunt) return;
+    overdubReview?.reset();
     phys.place(city.spawn.position, city.spawn.heading);
     phys.steerAngle = 0;
     player.velocity.set(0, 0, 0);
@@ -643,6 +688,7 @@ async function boot() {
     player.state = 'driving';
     player._setMode('driving');
     props?.reset();
+    harborCourtyard?.reset();
     orders.restartPrototype();
     refreshOverdubControls();
     chaseCam.snapTo(phys);
@@ -662,9 +708,9 @@ async function boot() {
       ? loadProps(scene, city, { mode: 'gallery', density: 1 })
       : worldId === 'expanse'
         ? loadExpanseProps(scene, city, { density: graphicsQuality.profile.propDensity })
-      : loadProps(scene, city, { mode: stunt ? 'stunt' : 'world', density: graphicsQuality.profile.propDensity });
+      : loadProps(scene, city, { mode: courierPlaygroundEnabled ? 'courier-playground' : stunt ? 'stunt' : 'world', density: graphicsQuality.profile.propDensity });
     loader
-      .then((p) => {
+      .then(async (p) => {
         props = p;
         if (stunt) player.propFacade = p;
         p.world.setVehicle({
@@ -687,6 +733,15 @@ async function boot() {
         if (p.group) queueWarm(p.group);
         for (const group of p.groups || []) queueWarm(group);
         debug.attachProps(p);
+        if (courierPlaygroundEnabled) {
+          const { CourierPlayground } = await import('./dev/courier-playground.js');
+          courierPlayground = new CourierPlayground({ scene, city, player, phys, props: p, orders, onFootCam, audio });
+        }
+        if(stunt&&city.metadata?.bowling){
+          const { HarborBowling }=await import('./game/harbor-bowling.js');
+          harborBowling=new HarborBowling({scene,city,player,props:p,orders,audio});
+          if(debugEnabled)window.__seoul.harborBowling=harborBowling;
+        }
         if (debugEnabled) window.__seoul.props = p;
         console.log(`props: ${p.stats.placed} placed, ${p.stats.types} types, ${p.stats.bodies} bodies`
           + (p.stats.stage ? `, ${p.stats.stage}` : ''));
@@ -703,7 +758,7 @@ async function boot() {
   // the same switch as the menu, so tools/probe.mjs works against an internal
   // dist build and not just the dev server.
   if (debugEnabled) {
-    window.__seoul = { city, district, van, phys, dive, player, onFootCam, orders, overdub, overdubVisuals, input, cityMap, camera, scene, renderer, grid: city.grid, timeOfDay, debug, audio, soundtrack, graphicsQuality, THREE };
+    window.__seoul = { city, district, van, phys, dive, player, onFootCam, orders, overdub, overdubVisuals, input, cityMap, camera, scene, renderer, grid: city.grid, timeOfDay, debug, audio, soundtrack, graphicsQuality, harborCourtyard, THREE };
   }
 
   // ---- Apply test hooks ---------------------------------------------------
@@ -711,6 +766,12 @@ async function boot() {
     const line = city.metadata.stuntFixture.line;
     phys.place(new THREE.Vector3(line.rampX - 8, .85, line.safeZ), Math.PI / 2);
     chaseCam.snapTo(phys);
+    const { OverdubReview } = await import('./dev/overdub-review.js');
+    overdubReview = new OverdubReview({
+      panel: document.querySelector('#stunt-prototype-controls'), canvas: renderer.domElement, phys, visuals: overdubVisuals,
+      overdub, soundtrack, orders, activate: activateOverdub,
+      snap: () => chaseCam.snapTo(phys), onPause: syncOverlayPause,
+    });
   }
   if (qp.get('rain')) rain.setLevel(qp.get('rain'));
   if (qp.get('offer')) {
@@ -907,7 +968,7 @@ async function boot() {
   // Compile against the composer's render target: screen tone mapping creates
   // a different program and would force a second compile on the first frame.
   const preparation = { startedMs: performance.now(), textureUploadMs: 0, shaderMs: 0 };
-  if (worldId === 'pilot') {
+  if (worldId === 'pilot' || worldId === 'harbor') {
     city.update(0, camera);
     setLoadingProgress(96, '표면 준비 중 · Preparing surfaces');
     const textures = new Set();
@@ -930,7 +991,7 @@ async function boot() {
     preparation.textureUploadMs = performance.now() - preparation.startedMs;
     preparation.textures = textures.size;
   }
-  if ((worldId === 'expanse2' || worldId === 'pilot' || worldId === 'town')
+  if ((worldId === 'expanse2' || worldId === 'pilot' || worldId === 'town' || worldId === 'harbor')
     && renderer.extensions.has('KHR_parallel_shader_compile')) {
     setLoadingProgress(98, '셰이더 준비 중 · Preparing shaders');
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -1054,6 +1115,7 @@ async function boot() {
     drive.controls.brake = player.isDriving ? input.actionValue('brake') : 0;
     drive.controls.steer = player.isDriving ? input.steerAxis() : 0;
     drive.controls.handbrake = player.isDriving && input.isDown('handbrake');
+    overdubReview?.update(dt, { controls: drive.controls, paused: orders.paused });
     if (garagePaused || mapPaused || settingsPaused || cassettePaused || !player.isDriving) {
       drive.controls.throttle = 0;
       drive.controls.brake = 0;
@@ -1073,7 +1135,7 @@ async function boot() {
 
     // Fixed-step physics. Props run on the SAME accumulator, so the van's pose
     // is current before contacts are found and its reaction is drained after.
-    if (!backgroundPaused && !onboardingPaused && !garagePaused && !mapPaused && !settingsPaused && !cassettePaused && orders.state !== 'result') acc += dt;
+    if (!backgroundPaused && !onboardingPaused && !garagePaused && !mapPaused && !settingsPaused && !cassettePaused && !overdubReview?.frozen && orders.state !== 'result') acc += dt;
     else acc = 0;
     let steps = 0;
     const footForward = onFootCam.forward;
@@ -1090,7 +1152,9 @@ async function boot() {
       if (props && !dive.suspendRoadPhysics) {
         props.world.setVehiclePose(phys.position, phys.quaternion, phys.velocity, phys.angularVelocity);
         if (stunt) props.world.setActivityCentres([phys.position, player.position]);
+        harborBowling?.beforePhysics();
         props.world.step(FIXED);
+        harborBowling?.step(FIXED);
         props.world.applyVanReaction(phys);
       }
       if (stunt) orders.sampleDriving(FIXED);
@@ -1152,7 +1216,7 @@ async function boot() {
     interior?.update(dt, rig);
 
     if (!overview && !mapPaused && !cassettePaused) {
-      const lookAxes = input.consumeLookAxes();
+      const lookAxes = input.consumeLookAxes(dt);
       // Pull the chase camera in against whichever world the truck is in — the
       // city's collider is 60 m overhead and knows nothing about the abyss walls.
       // Scripted stretches (the whirlpool, the Drain, the spit) get no pull-in:
@@ -1174,7 +1238,10 @@ async function boot() {
       if (!orders.paused && orders.state !== 'result') timeOfDay.update(dt);
       city.update(dt, camera);
       rain.update(dt, camera);
+      harborBowling?.update(dt,input,orders.paused||orders.state==='result');
+      harborCourtyard?.update(dt,input,orders.paused||orders.state==='result');
       orders.update(dt, input);
+      courierPlayground?.update(dt, orders.paused || orders.state === 'result');
     }
     const rainAmount = rain.level === 'heavy' ? 1 : rain.level === 'light' ? 0.48 : 0;
     const lateralSlip = stunt ? (() => {
@@ -1202,7 +1269,10 @@ async function boot() {
       remaining: overdub.remaining,
       mode: overdubMode,
       position: player.activePosition,
+      driving: player.isDriving,
+      vehicle: phys,
       paused: orders.paused || dive.suspendRoadPhysics,
+      suspended: dive.suspendRoadPhysics,
     });
 
     post.render(dt);

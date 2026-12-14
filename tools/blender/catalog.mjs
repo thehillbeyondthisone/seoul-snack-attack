@@ -2,6 +2,76 @@
 // is a build product that `npm run food` copies into public/assets.
 // `preview` is required — a recipe without a PNG is unfinished.
 export const RECIPES = {
+  'midnight-octobus': {
+    script: 'recipes/midnight_octobus.py',
+    out: '_source-assets/world/midnight-octobus.glb',
+    public: 'public/midnight/midnight-octobus.glb',
+    preview: 'tools/blender/previews/midnight-octobus.png',
+    kind: 'character', budgetTris: 32000, minM: 4.6, maxM: 5.9,
+  },
+  'midnight-sauna': {
+    script: 'recipes/midnight_sauna.py',
+    out: '_source-assets/world/midnight-sauna.glb',
+    public: 'public/midnight/midnight-sauna.glb',
+    preview: 'tools/blender/previews/midnight-sauna.png',
+    kind: 'building-pilot', budgetTris: 35000, minM: 15, maxM: 22,
+  },
+  'midnight-egg': {
+    script: 'recipes/midnight_egg.py',
+    out: '_source-assets/world/midnight-egg.glb',
+    public: 'public/midnight/midnight-egg.glb',
+    preview: 'tools/blender/previews/midnight-egg.png',
+    kind: 'character', budgetTris: 16500, minM: 2.1, maxM: 2.85,
+  },
+  'midnight-bream': {
+    script: 'recipes/midnight_bream.py',
+    out: '_source-assets/world/midnight-bream.glb',
+    public: 'public/midnight/midnight-bream.glb',
+    preview: 'tools/blender/previews/midnight-bream.png',
+    kind: 'character', budgetTris: 11500, minM: 2.9, maxM: 3.1,
+  },
+  'midnight-tiger': {
+    script: 'recipes/midnight_tiger.py',
+    out: '_source-assets/world/midnight-tiger.glb',
+    public: 'public/midnight/midnight-tiger.glb',
+    preview: 'tools/blender/previews/midnight-tiger.png',
+    kind: 'character', pivot: 'mouth', budgetTris: 30000, minM: 10, maxM: 12.5,
+  },
+  'midnight-band': {
+    script: 'recipes/midnight_band.py',
+    out: '_source-assets/world/midnight-band.glb',
+    public: 'public/midnight/midnight-band.glb',
+    preview: 'tools/blender/previews/midnight-band.png',
+    kind: 'character', budgetTris: 24000, minM: 3.8, maxM: 4.65,
+  },
+  'midnight-roll': {
+    script: 'recipes/midnight_roll.py',
+    out: '_source-assets/world/midnight-roll.glb',
+    public: 'public/midnight/midnight-roll.glb',
+    preview: 'tools/blender/previews/midnight-roll.png',
+    kind: 'character', budgetTris: 16000, minM: 3.0, maxM: 3.75,
+  },
+  'midnight-hosts': {
+    script: 'recipes/midnight_hosts.py',
+    out: '_source-assets/world/midnight-hosts.glb',
+    public: 'public/midnight/midnight-hosts.glb',
+    preview: 'tools/blender/previews/midnight-hosts.png',
+    kind: 'character', budgetTris: 22000, minM: 2.8, maxM: 3.6,
+  },
+  'midnight-courier': {
+    script: 'recipes/midnight_courier.py',
+    out: '_source-assets/world/midnight-courier.glb',
+    public: 'public/midnight/midnight-courier.glb',
+    preview: 'tools/blender/previews/midnight-courier.png',
+    kind: 'character', budgetTris: 25000, minM: 1.83, maxM: 1.93,
+  },
+  'midnight-kimchi': {
+    script: 'recipes/midnight_kimchi.py',
+    out: '_source-assets/world/midnight-kimchi.glb',
+    public: 'public/midnight/midnight-kimchi.glb',
+    preview: 'tools/blender/previews/midnight-kimchi.png',
+    kind: 'festival-prop', budgetTris: 9999, minM: 1.54, maxM: 1.68,
+  },
   'ochre-walkup': {
     script: 'recipes/ochre_walkup.py',
     out: '_source-assets/world/hero-building/ochre-walkup.glb',

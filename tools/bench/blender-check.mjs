@@ -39,7 +39,9 @@ for (const [id, recipe] of Object.entries(RECIPES)) {
   if (tris > recipe.budgetTris) issues.push(`tris ${tris} > ${recipe.budgetTris}`);
   if (largest < recipe.minM) issues.push(`largest ${largest.toFixed(3)}m < ${recipe.minM}`);
   if (largest > recipe.maxM) issues.push(`largest ${largest.toFixed(3)}m > ${recipe.maxM}`);
-  if (bbox.min[1] < -0.002) issues.push(`floor y=${bbox.min[1].toFixed(4)} (want ~0)`);
+  if (recipe.pivot === 'mouth') {
+    if (![0, 1, 2].every(i => bbox.min[i] < 0 && bbox.max[i] > 0)) issues.push('mouth origin outside model');
+  } else if (bbox.min[1] < -0.002) issues.push(`floor y=${bbox.min[1].toFixed(4)} (want ~0)`);
   if (cameras) issues.push(`exported ${cameras} camera(s)`);
   if (!materials.length) issues.push('no materials');
   if (issues.length) {

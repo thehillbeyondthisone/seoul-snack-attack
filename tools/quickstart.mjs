@@ -28,6 +28,13 @@ import { request } from 'node:http';
 import { networkInterfaces } from 'node:os';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { DEBUG_DESTINATIONS, REVIEW_DESTINATIONS, destinationUrl } from '../src/ui/debug-destinations.js';
+
+function locationPath(id) {
+  const destination = [...DEBUG_DESTINATIONS, ...REVIEW_DESTINATIONS].find(place => place.id === id);
+  const url = new URL(destinationUrl('http://localhost/', destination));
+  return url.pathname + url.search;
+}
 
 const PORT = 5273;
 const VITE = resolve('node_modules/vite/bin/vite.js');
@@ -41,7 +48,7 @@ const SERVER_READY_TIMEOUT_MS = 90000;
 const POLL_INTERVAL_MS = 250;
 
 export const LAUNCH_PROFILES = Object.freeze({
-  expanse: '/?world=expanse2&intro=off',
+  expanse: locationPath('current-seoul'),
   'expanse-review': '/?world=expanse2&overview=1&intro=off&time=day&rain=off&stats=1',
   'expanse-mobile': '/?world=expanse2&gfx=mobile&intro=off&stats=1',
   'expanse-legacy': '/?world=expanse&intro=off',
@@ -51,7 +58,10 @@ export const LAUNCH_PROFILES = Object.freeze({
   // (or right-stick click) toggles back to the chase camera.
   cockpit: '/?world=expanse2&view=cockpit&intro=off',
   classic: '/?world=proc&intro=off',
-  stunt: '/?world=pilot&building=stunt-block&gameplay=stunt&intro=off',
+  stunt: locationPath('stunt-delivery'),
+  overdub: locationPath('stunt-delivery'),
+  'overdub-review': locationPath('overdub-review'),
+  drain: locationPath('drain-jump'),
   // 밤내 Bamnae, the valley town. T1: terrain, water and roads only — no
   // buildings, no props, no signage. See TOWN-BUILD.md.
   town: '/?world=town&intro=off',
@@ -60,16 +70,19 @@ export const LAUNCH_PROFILES = Object.freeze({
   'town-review': '/?world=town&intro=off&time=day&rain=off&stats=1',
   // Not a world: orbit the height field with no HUD and no truck.
   'town-preview': '/town-preview.html',
+  // Real-geography valley and its bounded River Market physics pocket.
+  valley: '/geodata-study.html',
+  mokpo: '/mokpo-study.html',
   // Not a world: the M1/M2 city plan, regenerated on launch. The rebuild is
   // reviewed as a drawing before any of it is extruded.
   plan: '/_work/expanse-city-plan.html',
 });
 
 export function resolveLaunchProfile(argv = process.argv.slice(2)) {
-  const value = argv.find((arg) => arg.startsWith('--launch='))?.slice('--launch='.length) || 'expanse';
+  const value = argv.find((arg) => arg.startsWith('--launch='))?.slice('--launch='.length) || 'stunt';
   return {
-    id: Object.hasOwn(LAUNCH_PROFILES, value) ? value : 'expanse',
-    path: LAUNCH_PROFILES[value] || LAUNCH_PROFILES.expanse,
+    id: Object.hasOwn(LAUNCH_PROFILES, value) ? value : 'stunt',
+    path: LAUNCH_PROFILES[value] || LAUNCH_PROFILES.stunt,
   };
 }
 
@@ -325,7 +338,7 @@ async function main() {
   // launch-profile URL past `?world=…&` loses its query string to cmd's `&`.
   // We open the browser ourselves (openBrowser, below) once the server answers,
   // with the full path intact.
-  const vite = spawn(process.execPath, [VITE, '--host', '0.0.0.0'], {
+  const vite = spawn(process.execPath, [VITE, '--host', '0.0.0.0', '--configLoader', 'runner'], {
     stdio: 'inherit',
     windowsHide: false,
   });

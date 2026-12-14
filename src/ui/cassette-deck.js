@@ -436,11 +436,12 @@ export class CassetteDeck {
    * @param {HTMLElement} options.container element the deck mounts into (the #hud3 root)
    * @param {HTMLElement} options.launcher  persistent HUD cassette button
    */
-  constructor({ soundtrack, audio, hud, container, launcher = null }) {
+  constructor({ soundtrack, audio, hud, container, launcher = null, rackNote = null }) {
     this.soundtrack = soundtrack;
     this.audio = audio;
     this.hud = hud;
     this.launcher = launcher;
+    this.rackNote = rackNote;
     this.available = true;
 
     if (!document.getElementById('cassette-deck-style')) {
@@ -759,6 +760,11 @@ export class CassetteDeck {
       rack.appendChild(card);
     });
     const note = document.createElement('div'); note.className = 'rack-note';
+    if (this.rackNote !== null) {
+      note.textContent = this.rackNote;
+      rack.appendChild(note);
+      return;
+    }
     const progress = dayProgress(st.deliveries);
     const reward = st.tracks.find((t, i) => t.unlockDeliveries && st.isLocked(i));
     note.innerHTML = this.hud?.englishMode

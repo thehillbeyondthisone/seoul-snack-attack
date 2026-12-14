@@ -10,14 +10,14 @@ import { StreetlightPool } from './streetlights.js';
 import { BUILDINGS } from './building-catalog.js';
 import { SNACK_STREET_RESTAURANTS } from '../game/data/restaurants.js';
 
-export async function loadBuildingPilot(scene, manager, renderer, onPhase) {
+export async function loadBuildingPilot(scene, manager, renderer, onPhase, {harbor=false}={}) {
   const started = performance.now();
-  const requested=new URLSearchParams(location.search).get('building');
-  const stuntBlock=requested==='stunt-block';
+  const query=new URLSearchParams(location.search),requested=query.get('building');
+  const stuntBlock=requested==='stunt-block'||harbor;
   const assembly=requested==='street-assembly'||stuntBlock;
   const assetId=BUILDINGS.find(b=>b.id===requested)?.id||BUILDINGS[0].id;
   onPhase?.(20, 'Loading building');
-  const loaded=assembly?await (await import('./building-assembly.js')).loadAssembly(manager,renderer,{stuntBlock}):null;
+  const loaded=harbor?await (await import('./harbor-assembly.js')).loadHarborAssembly(manager,{routes:query.get('harbor')==='routes',bowlingEnabled:query.get('gameplay')==='stunt'&&!['off','gallery'].includes(query.get('props'))}):assembly?await (await import('./building-assembly.js')).loadAssembly(manager,renderer,{stuntBlock}):null;
   const [gltf, response] = loaded?[loaded.gltf,null]:await Promise.all([
     new GLTFLoader(manager).loadAsync(`assets/world/${assetId}.glb`),
     fetch(`assets/world/${assetId}.json`),
@@ -73,12 +73,12 @@ export async function loadBuildingPilot(scene, manager, renderer, onPhase) {
   const tiles=[{index:0,root:group,center:grid.centers[0],flipped:false,detail,dressingDetail,box:bounds,lodStats:{sourceMeshes:1,structureDraws:1,detailDraws:0}}];
   const roadPositions=[[-19,13],[0,13],[19,13],[19,0],[19,-13],[0,-13],[-19,-13],[-19,0]];
   const nodes=assembly?metadata.roadNodes.map(n=>({...n,position:new THREE.Vector3(...n.position)})):roadPositions.map(([x,z],i)=>({id:`pilot-${i}`,position:new THREE.Vector3(x,.05,z),district:0}));
-  const edges=nodes.map((n,i)=>({id:`pilot-road-${i}`,a:n.id,b:nodes[(i+1)%nodes.length].id,width:metadata.roadWidth||9,kind:'street',district:assembly?0:Math.floor(i/2)}));
+  const edges=metadata.roadEdges||nodes.map((n,i)=>({id:`pilot-road-${i}`,a:n.id,b:nodes[(i+1)%nodes.length].id,width:metadata.roadWidth||9,kind:'street',district:assembly?0:Math.floor(i/2)}));
   const roadGraph=createRoadGraph({nodes,edges,bounds,roadWidth:metadata.roadWidth||9});
   const deliveryAnchors=assembly?metadata.entrances.map(e=>{
     const entrance=new THREE.Vector3(...e.position),q=roadGraph.project(entrance);
     const point=q.position.clone().add(entrance.clone().sub(q.position).setY(0).normalize().multiplyScalar(3.8));
-    return {id:e.id,edgeId:q.edgeId,progress:q.progress,point,position:q.position.clone(),roadPoint:q.position.clone(),heading:q.heading,entrance};
+    return {id:e.id,edgeId:q.edgeId,progress:q.progress,point:harbor?entrance.clone():point,position:q.position.clone(),roadPoint:q.position.clone(),heading:q.heading,entrance};
   }):createDeliveryAnchors(roadGraph,findGround),points=deliveryAnchors.map(a=>a.point);
   let pickupSites=[];
   let orderDeliveryAnchors=null;
@@ -87,7 +87,7 @@ export async function loadBuildingPilot(scene, manager, renderer, onPhase) {
     const restaurantById=new Map(SNACK_STREET_RESTAURANTS.map(r=>[r.id,r]));
     const entranceById=new Map(metadata.entrances.map(e=>[e.id,e]));
     const anchorById=new Map(deliveryAnchors.map(a=>[a.id,a]));
-    pickupSites=SNACK_STREET_SHOPS.map(binding=>{
+    pickupSites=(metadata.shopBindings||SNACK_STREET_SHOPS).map(binding=>{
       const restaurant=restaurantById.get(binding.id),entrance=entranceById.get(binding.entranceId),anchor=anchorById.get(binding.entranceId);
       if(!restaurant||!entrance||!anchor)throw new Error(`Snack Street shop binding: ${binding.id}/${binding.entranceId}`);
       anchor.nameKo=restaurant.nameKo;anchor.nameEn=restaurant.nameEn;anchor.restaurantId=restaurant.id;
@@ -98,8 +98,8 @@ export async function loadBuildingPilot(scene, manager, renderer, onPhase) {
   }
   const spawn={position:new THREE.Vector3(...(metadata.spawn?.position||[-8,.85,12])),heading:Math.PI/2,tile:0};
   const safeResetPoints=nodes.map(n=>({position:n.position.clone().add(new THREE.Vector3(0,.8,0)),heading:0,tile:0}));
-  const getSafeReset=p=>{const q=roadGraph.project(p);return q?{position:q.position.clone().setY(.85),heading:q.heading,tile:0}:{...spawn,position:spawn.position.clone()};};
-  const nightRig=createNightRig(scene,renderer);
+  const getSafeReset=p=>{const q=roadGraph.project(p);return q?{position:q.position.clone().setY(harbor?q.position.y+.8:.85),heading:q.heading,tile:0}:{...spawn,position:spawn.position.clone()};};
+  const nightRig=createNightRig(scene,renderer,{fogScale:metadata.harborRoutes ? .65 : 1});
   // One bounded sun shadow is part of this pilot's measured quality cost.
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   nightRig.moon.castShadow=true;nightRig.moon.shadow.mapSize.set(2048,2048);
@@ -137,6 +137,6 @@ export async function loadBuildingPilot(scene, manager, renderer, onPhase) {
     roadMaterials,emissiveMaterials,reliefMaterials:[...allMaterials].filter(m=>m.normalMap),
     setWetness,update,fog:nightRig.fog,nightRig,lights:{hemi:nightRig.hemi,amb:nightRig.amb,moon:nightRig.moon,streetlights},
     stats:{buildings:metadata.buildings||1,triangles:colliderGeo.attributes.position.count/3,tiles:1,roadNodes:nodes.length,roadEdges:edges.length},
-    loadingStats:{totalMs:performance.now()-started},killY:-2,cullDistance:150,detailDistance:100,
+    loadingStats:{totalMs:performance.now()-started},killY:harbor?-12:-2,cullDistance:150,detailDistance:100,
   };
 }

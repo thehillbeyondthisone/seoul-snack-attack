@@ -16,6 +16,12 @@ const KEY_ACTIONS = {
   dive: ['KeyQ'],
   shove: ['KeyG'],
   grab: ['KeyH'],
+  ability: ['KeyJ'],
+  gearCycle: ['KeyI'],
+  gearRecall: ['KeyL'],
+  gearTray: ['Digit1'],
+  gearUmbrella: ['Digit2'],
+  gearTow: ['Digit3'],
   interact: ['KeyF'],
   accept: ['KeyE'],
   reset: ['KeyR'],
@@ -39,6 +45,9 @@ const PAD_BUTTONS = {
   dive: 6,      // LT on foot
   shove: 7,     // RT on foot
   grab: 13,     // D-pad down on foot
+  ability: 6,   // LT in the isolated courier-gear study
+  gearCycle: 15,// D-pad right on foot only; driving keeps its steering binding
+  gearRecall: 4,// LB in Mokpo; other worlds keep their English action
   accept: 2,    // X
   reset: 3,     // Y
   settings: 8,  // View / Back — settings menu
@@ -51,6 +60,7 @@ const PAD_BUTTONS = {
 const TRIGGER_THRESHOLD = 0.08;
 const BUTTON_THRESHOLD = 0.5;
 const STICK_DEADZONE = 0.16;
+const STICK_LOOK_RATE = 18 * 60; // delta units per second; retain the 60 Hz feel
 
 function applyDeadzone(value, deadzone = STICK_DEADZONE) {
   const magnitude = Math.abs(value);
@@ -241,16 +251,17 @@ export class Input {
     return { x, y };
   }
 
-  /** Orbit input in normalized units. Mouse deltas are consumed once. */
-  consumeLookAxes() {
+  /** Orbit deltas for this frame (dt in seconds). Pointer travel is consumed once. */
+  consumeLookAxes(dt) {
     const touch = this.touch.consumeLook();
     const mouseX = this.mouseLook.x + touch.x;
     const mouseY = this.mouseLook.y + touch.y;
     this.mouseLook.x = 0;
     this.mouseLook.y = 0;
+    const stickDelta = STICK_LOOK_RATE * dt;
     return {
-      x: mouseX + applyDeadzone(this.gamepad?.axes[2] || 0) * 18,
-      y: mouseY + applyDeadzone(this.gamepad?.axes[3] || 0) * 18,
+      x: mouseX + applyDeadzone(this.gamepad?.axes[2] || 0) * stickDelta,
+      y: mouseY + applyDeadzone(this.gamepad?.axes[3] || 0) * stickDelta,
     };
   }
 

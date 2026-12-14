@@ -38,6 +38,16 @@ before opening Blender or the game:
 | `soondae-platter` | ![soondae-platter](previews/soondae-platter.png) |
 | `pocha-interior` | ![pocha-interior](previews/pocha-interior.png) |
 | `dash-hippo` | ![dash-hippo](previews/dash-hippo.png) |
+| `spring-serving-tray` | ![spring-serving-tray](previews/spring-serving-tray.png) |
+| `festival-umbrella` | ![festival-umbrella](previews/festival-umbrella.png) |
+| `harbor-tow-reel` | ![harbor-tow-reel](previews/harbor-tow-reel.png) |
+| `midnight-courier` | ![midnight-courier](previews/midnight-courier.png) |
+| `midnight-hosts` | ![midnight-hosts](previews/midnight-hosts.png) |
+| `midnight-kimchi` | ![midnight-kimchi](previews/midnight-kimchi.png) |
+| `midnight-roll` | ![midnight-roll](previews/midnight-roll.png) |
+| `midnight-band` | ![midnight-band](previews/midnight-band.png) |
+| `midnight-tiger` | ![midnight-tiger](previews/midnight-tiger.png) |
+| `midnight-bream` | ![midnight-bream](previews/midnight-bream.png) |
 
 The interior ships four stills, because one frame cannot answer "is the whole
 cab right?": [`-cabin`](previews/pocha-interior-cabin.png) (wide),
@@ -46,6 +56,36 @@ cab right?": [`-cabin`](previews/pocha-interior-cabin.png) (wide),
 only the first — the driver's eye, which is literally the player's view.
 
 ## Commands
+
+**Courier equipment is MCP-only:** `recipes/courier_gear.py` builds the spring
+tray, umbrella and reel in its own `Seoul / Courier equipment / Codex` scene.
+Execute, export and render through live Blender MCP. It owns
+`courier-gear-kit.glb`, its template sidecar, a separate library checkpoint and
+four PNGs: the three catalogued above plus `previews/courier-gear-kit.png`.
+Restore the user's original active scene after rendering. The kit has ground
+and grip origins in metres; its 21,108 triangles and actual Y-up bounds are
+checked by `npm run courier-gear-check`. Keep it outside the CLI food catalog.
+See [the playable guide](../../COURIER-GEAR.md).
+
+**Harbor Crate Club exception:** `recipes/harbor_bowling.py` is an MCP-only
+live-Blender recipe at the user's explicit request. Execute and render it
+through Blender MCP; do not invoke it with the headless CLI commands below.
+It creates a separate scene and owns its own GLB, sidecar, library checkpoint
+and required `previews/harbor-bowling-kit.png`. See [the feature guide](../../HARBOR-BOWLING.md).
+
+**Harbor loading ramp is also MCP-only:** execute
+`recipes/harbor_loading_ramp.py` in the live Blender through MCP, then render
+its owned scene through MCP. It exports `harbor-loading-ramp.glb` and the
+matching collision sidecar, saves a separate library checkpoint and writes
+`previews/harbor-loading-ramp.png`. It is deliberately outside the CLI catalog.
+See [the loading jump guide](../../HARBOR-LOADING-RAMP.md).
+
+**Cat’s Cut is MCP-only:** `recipes/harbor_courtyard.py` owns the courtyard,
+toast frontage, resident cat and chime as one kit. Model, export and render
+through live Blender MCP only. The GLB sidecar names its animated parts and
+static collision; the required PNG is `previews/harbor-courtyard.png`. Its
+separate library checkpoint preserves the user's other scenes and open file.
+Keep this recipe outside the headless catalog. [Feature guide](../../HARBOR-COURTYARD.md).
 
 ```bash
 npm run blender                 # every recipe → GLB + preview PNG
@@ -145,6 +185,21 @@ up, and the driver's eye point is glTF `(x +0.55, y 1.24, z -0.42)` — +X left,
 ## Lessons
 
 Record the failure, not the mood. Newest first.
+
+### 2026-12-12 — the flying tiger
+
+- `midnight-bream` faces glTF −X. The floor pivot places the centre of the
+  body at +0.822 m. The cast iron relief is mirrored on the back, including
+  cheeks, scales and eyes. The loose tail and pectoral fins use joint pivots
+  just inside the crust so the seams hold during turns. Use the mesh centre
+  for the swimming pose. The recipe reuses the hosts’ vertex-colour helpers.
+- `midnight-tiger` has a `mouth` pivot. Its origin sits in the middle of the
+  5.6 × 3.6 opening, facing glTF +Z. A bevel on the inside of a cheek can
+  clip the corners of this opening even when the teeth are clear. Check
+  exported triangles against the box from (−2.8, −1.8, 0) to (+2.8, +1.8, +Z).
+- To close the bite, interpolate `upper.position.y` to −1.95, `jaw.position.y`
+  to +1.95, `jaw.position.z` to −0.30 and `mouth.scale.y` to 0.14. The cavity
+  stays centered. The ear, eye, tassel and magpie pivots follow `upper`.
 
 ### 2026-09-12 — cab finish and Blender hippo
 

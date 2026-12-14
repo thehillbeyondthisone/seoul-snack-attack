@@ -17,6 +17,14 @@ export const FOOD_TYPES = {
   level:   { ko: '수평유지', en: 'keep level', timerFactor: 1.0 },
 };
 
+// A new open-tray order reuses the platter art without changing an existing
+// dish's condition rules. The stable id also gives playtests a direct choice.
+export const KEEP_LEVEL_DISH_ID = 'harbor-tasting-tray';
+export const KEEP_LEVEL_DISH = Object.freeze({
+  id: KEEP_LEVEL_DISH_ID, nameKo: '순대 시식 한판', nameEn: 'Open Soondae Tasting Tray',
+  type: 'level', price: 9000, tip: [600, 1800], models: ['soondae-platter', 'ssamjang'],
+});
+
 export const RESTAURANTS = [
   {
     id: 'tteokbokki', district: 'market',
@@ -25,6 +33,7 @@ export const RESTAURANTS = [
       { nameKo: '매운 떡볶이 밀키트', nameEn: 'Spicy Tteokbokki Kit', type: 'fast', price: 5500, tip: [500, 1600], models: ['tteokbokki-cup'] },
       { nameKo: '순대 모둠 세트', nameEn: 'Soondae Platter Set', type: 'normal', price: 9000, tip: [500, 1800], models: ['soondae-platter', 'ssamjang'] },
       { nameKo: '떡볶이 + 주먹밥 세트', nameEn: 'Tteokbokki + Rice Ball Set', type: 'fast', price: 8000, tip: [600, 2000], models: ['tteokbokki-cup', 'packaged-rice'] },
+      KEEP_LEVEL_DISH,
     ],
   },
   {
@@ -103,6 +112,7 @@ export const SNACK_STREET_RESTAURANTS = [
     dishes: [
       { nameKo: '매운 떡볶이 컵', nameEn: 'Spicy Tteokbokki Cup', type: 'fast', price: 5500, tip: [500, 1500], models: ['tteokbokki-cup'] },
       { nameKo: '순대 모둠 한판', nameEn: 'Soondae Sharing Platter', type: 'normal', price: 9000, tip: [600, 1800], models: ['soondae-platter', 'ssamjang'] },
+      KEEP_LEVEL_DISH,
     ],
   },
   {

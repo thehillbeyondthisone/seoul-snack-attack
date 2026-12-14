@@ -1,0 +1,24 @@
+#save-conflict{
+  padding:0;width:min(484px,92vw);max-height:92dvh;overscroll-behavior:contain;
+  color:var(--ink);background:var(--paper);border:4px solid var(--ink);
+  border-radius:20px;box-shadow:0 7px var(--ink),0 22px 55px #0b021578;
+}
+#save-conflict::backdrop{background:#140c27d9}
+#save-conflict header{
+  display:flex;align-items:center;gap:12px;font:bold 14px var(--mono);
+  letter-spacing:.06em;padding:4px 20px;border-bottom:3px solid var(--ink);background:var(--mint);
+}
+#save-conflict svg{width:52px;height:52px;transform:rotate(-9deg)}
+#save-conflict section{padding:clamp(16px,4vmin,25px)}
+#save-conflict h2{font-size:clamp(23px,6vw,36px);margin-bottom:10px;outline:none}
+#save-conflict p{line-height:1.52;text-wrap:pretty}
+#save-conflict .save-count{font-size:14px;border-top:1px dashed;margin-top:16px;padding-top:12px}
+#save-conflict footer{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0 4px}
+#save-conflict button{
+  flex:auto;padding:10px 12px;min-height:44px;font-weight:800;
+  border:2px solid var(--ink);border-radius:9px;box-shadow:0 3px var(--ink);
+}
+#save-conflict [data-save-reload]{background:var(--gold)}
+#save-conflict button:hover{color:var(--ink);background:var(--mint)}
+#save-conflict button:focus-visible{outline-color:#8845bc}
+#save-conflict [role=status]:not(:empty){margin-top:14px;font-size:14px}

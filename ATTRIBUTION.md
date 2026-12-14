@@ -8,6 +8,48 @@ Seoul Delivery — asset sources and licenses.
 
 ## Seoul Snack Attack additions
 
+- `docs/plans/mokpo-neighborhood/` — source-backed top-down neighborhood proposal,
+  source road/shoreline/site snapshot and SVG/PNG maps, now extended by the
+  isolated `public/data/mokpo-study.json` playable crop. © OpenStreetMap
+  contributors and Overture Maps Foundation, ODbL 1.0; Qian Shi et al.'s East
+  Asian building footprints (CC BY 4.0); modified Copernicus WorldDEM-30 terrain.
+  Authored road/grade/shop adaptations and source geometry remain distinct.
+  Credits, source digests and linked photo-reference shortlist:
+  [Mokpo plan notice](docs/plans/mokpo-neighborhood/NOTICE.md).
+
+- `docs/plans/river-market/` — source-derived 2D planning maps and road extract,
+  using the existing OSM/Copernicus study sources. OSM records retain source
+  ids and ODbL attribution; DSM, current authored geometry and proposed play
+  reserves are distinguished. Full credits, source URLs and digests:
+  [plan notice](docs/plans/river-market/river-market-plan.NOTICE.txt).
+
+- `tools/blender/recipes/harbor_courtyard.py` →
+  `public/assets/world/harbor-courtyard.glb` — original Cat’s Cut garden,
+  fictional Daldal Toast frontage, cat, lanterns and chime. Modelled, exported
+  and rendered solely in live Blender through MCP. No downloaded mesh or
+  texture assets. Preview: `tools/blender/previews/harbor-courtyard.png`.
+
+- `tools/blender/recipes/harbor_loading_ramp.py` →
+  `public/assets/world/harbor-loading-ramp.glb` — original steel loading ramp
+  and fictional Air Mail workshop sign. Modelled, exported and rendered in
+  live Blender through MCP only; no external mesh or texture sources.
+  Preview: `tools/blender/previews/harbor-loading-ramp.png`.
+
+- `public/data/yangpyeong-study.json` — real Yangpyeong road geometry derived
+  from © OpenStreetMap contributors, under [ODbL 1.0](https://www.openstreetmap.org/copyright),
+  plus cropped Copernicus GLO-30 elevation data and explicitly adapted road
+  profiles. Copernicus notice: produced using Copernicus WorldDEM-30
+  © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided
+  under COPERNICUS by the European Union and ESA; all rights reserved.
+  [Source access](https://registry.opendata.aws/copernicus-dem/),
+  [data notices](public/data/yangpyeong-study.NOTICE.txt) and
+  [study provenance](GEODATA-DRIVING-STUDY.md). The derived road database is
+  supplied with source ids; the terrain retains its Copernicus terms.
+- `public/data/yangpyeong-valley.json` extends the same Copernicus source tile
+  westward and retains the original OSM road records. The hill return, road
+  grade adaptations, district benches and shop placements are authored for
+  this game. [Circuit data notice](public/data/yangpyeong-valley.NOTICE.txt);
+  preview: `tools/blender/previews/yangpyeong-valley.png`.
 - `src/world/expanse-street-detail.js` — original generated bins, planters,
   bollards, drain grates, tactile pads and shop-light gradients. No third-party
   meshes or textures. Preview: `tools/blender/previews/seoul-street-kit.png`.
@@ -187,6 +229,15 @@ generated from the street graph, coloured from this project's own colour bible
 
 The four noise primitives are imported from `src/world/proc/textures.js`, which
 is also original to this project.
+
+## Valley scenery
+
+The valley pine, rock cluster, roadside shelter and shop-prop GLBs in
+`public/assets/world/valley-*.glb` are original project models authored through
+Blender, with the reproducible recipe `tools/blender/recipes/valley_scenery.py`.
+The procedural bank reeds in `src/world/rural-valley-scenery.js` are original
+project geometry. These scenery assets use solid materials and no external
+textures. Their PNG previews ship in `tools/blender/previews/`.
 
 ## Optional Overdub visualizer
 

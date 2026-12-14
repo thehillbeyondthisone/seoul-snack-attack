@@ -1,0 +1,13 @@
+{
+  "automated": true,
+  "direction": 1,
+  "pathM": 688.6685582637083,
+  "drivenM": 689.0621990929154,
+  "seconds": 130.25000000004587,
+  "maxErrorM": 0.981027394659475,
+  "events": [
+    "restart",
+    "collected",
+    "delivered"
+  ]
+}

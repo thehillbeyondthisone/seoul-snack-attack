@@ -66,9 +66,16 @@ export class PropWorld {
   /**
    * @param {{ raycast: Function, killY?: number }} world  the city (static geometry)
    */
-  constructor({ world, gravity = GRAVITY } = {}) {
+  constructor({ world, gravity = GRAVITY, autoReturn = true, staticPropContacts = false, fullGroundContacts = false } = {}) {
     this.world = world;
     this.gravity = gravity;
+    // Small authored toys can own occupancy-checked cleanup. Existing city
+    // props keep their original automatic return behavior by default.
+    this.autoReturn = autoReturn;
+    // Small contained toys may mirror existing static walls as OBBs. Keep the
+    // established city prop-pair behavior unchanged unless explicitly enabled.
+    this.staticPropContacts = staticPropContacts;
+    this.fullGroundContacts = fullGroundContacts;
     this.bodies = new Map();      // handle -> body
     this.active = [];             // bodies simulated this step
     this.awakeCount = 0;
@@ -218,6 +225,18 @@ export class PropWorld {
     return true;
   }
 
+  /** World-space angular impulse (kg m²/s), resolved in the body's inertia frame. */
+  applyAngularImpulse(handle, impulse) {
+    const b = this.bodies.get(handle);
+    if (!b || b.static || !impulse || !Number.isFinite(impulse.x)
+      || !Number.isFinite(impulse.y) || !Number.isFinite(impulse.z)) return false;
+    _v1.copy(impulse).applyQuaternion(_q.copy(b.quaternion).invert());
+    b.angularVelocity.add(_v1.multiply(b.invInertia).applyQuaternion(b.quaternion));
+    this._wake(b);
+    b.moved = true;
+    return true;
+  }
+
   /** Find a small movable object in front of the courier. The static city is
    * queried only for occlusion; movable props remain outside city.raycast(). */
   findGrabCandidate(position, direction, range = 1.8) {
@@ -362,7 +381,7 @@ export class PropWorld {
       b.angularVelocity.multiplyScalar(Math.max(0, 1 - 0.9 * dt));
       b.moved = true;
 
-      if (this.world.killY != null && b.position.y < this.world.killY) this._goHome(b);
+      if (this.autoReturn && this.world.killY != null && b.position.y < this.world.killY) this._goHome(b);
       if (b.handle !== this.heldHandle) this._maybeSleep(b, dt);
     }
 
@@ -391,10 +410,12 @@ export class PropWorld {
     const lift = h.y;
     const reach = lift + CONTACT_SKIN + 0.3;
 
-    for (let i = 0; i < 4; i++) {
+    // A bounded toy can opt into all eight corners so inverted crates retain
+    // their real lower face. The larger city keeps its existing four-ray cost.
+    for (let i = 0; i < (this.fullGroundContacts ? 8 : 4); i++) {
       const sx = i & 1 ? 1 : -1;
       const sz = i & 2 ? 1 : -1;
-      _corner.set(sx * h.x, -h.y, sz * h.z).applyQuaternion(b.quaternion).add(b.position);
+      _corner.set(sx * h.x, this.fullGroundContacts && (i & 4) ? h.y : -h.y, sz * h.z).applyQuaternion(b.quaternion).add(b.position);
       _corner.y += lift;
 
       const hit = this.world.raycast(_corner, DOWN, reach);
@@ -522,6 +543,16 @@ export class PropWorld {
         b.velocity.addScaledVector(hit.normal, jj * b.invMass);
       }
     }
+    if (this.staticPropContacts) for (const body of list) for (const wall of this.active) {
+      if (!wall.static) continue;
+      const reach = body.half.length() + wall.half.length();
+      if (body.position.distanceToSquared(wall.position) > reach * reach) continue;
+      const hit = obbOverlap(body.position, body.quaternion, body.half, wall.position, wall.quaternion, wall.half);
+      if (!hit) continue;
+      supportPoint(body.position, body.quaternion, body.half, hit.normal, _contact);
+      this._resolve(body, _contact, hit.normal.clone().negate(), hit.depth, body.restitution, body.friction);
+      body.moved = true;
+    }
   }
 
   /** Normal + friction impulse at a contact, with positional correction. */
@@ -609,7 +640,7 @@ export class PropWorld {
 
     // Tidy up over a long session: a prop knocked far from home and long since
     // abandoned goes back, so the city does not slowly turn into a scrapyard.
-    if (b.position.distanceToSquared(b.home.position) > 9) {
+    if (this.autoReturn && b.position.distanceToSquared(b.home.position) > 9) {
       b.displacedFor += b.sleepTimer;
       if (b.displacedFor > HOME_TIMEOUT) this._goHome(b);
     }
@@ -657,5 +688,16 @@ export class PropWorld {
   resetAll() {
     this.heldHandle = null;
     for (const b of this.bodies.values()) if (!b.static) this._goHome(b);
+  }
+
+  /** Rerack one authored toy without disturbing other street props. */
+  resetHandles(handles) {
+    for(const handle of handles){
+      const b=this.bodies.get(handle);
+      if(!b||b.static)continue;
+      if(this.heldHandle===handle)this.heldHandle=null;
+      this._goHome(b);
+    }
+    this._rebuild=0;
   }
 }

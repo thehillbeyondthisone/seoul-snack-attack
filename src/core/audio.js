@@ -144,6 +144,11 @@ export class AudioManager {
   event(name, amount = 1) {
     if (!this.started) return;
     switch (name) {
+      case 'courtyard-chime': this._tone({ frequency: 1046, duration: .42, volume: .055, slide: -30 }); break;
+      case 'courtyard-purr':
+        this._tone({ frequency: 87, duration: .65, type: 'triangle', volume: .05, slide: -7 });
+        this._tone({ frequency: 130, duration: .5, type: 'sine', volume: .025, slide: -12 });
+        break;
       case 'offer': this._tone({ frequency: 560, duration: 0.12, volume: 0.11, slide: 120 }); break;
       case 'accept': this._tone({ frequency: 440, duration: 0.10, volume: 0.10, slide: 180 }); break;
       case 'pickup': this._tone({ frequency: 380, duration: 0.14, volume: 0.10, slide: 260 }); break;

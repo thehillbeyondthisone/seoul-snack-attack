@@ -1,193 +1,198 @@
 # TRUTHS — Seoul Snack Attack
 
-Portable facts. Not a diary. Copy into the next job.
+Concise facts that prevent known-good work from being repeated or broken. This
+is not a diary, design backlog, or validation log. Superseded detail through
+2026-09-28 is preserved in
+[`docs/archive/TRUTHS-through-2026-09-28.md`](docs/archive/TRUTHS-through-2026-09-28.md).
 
-- Snack Street's three authored food buildings use a pilot-only restaurant
-  roster; do not add them to the kilometre city's eight-shop roster until real
-  city placements are approved. Bind each shop by assembly entrance id and
-  derive its pickup point and routing anchor from that transformed entrance.
-  `npm run snack-street-check` proves all three real dwell-state deliveries.
+## Project contracts
 
-- A pooled light's `visible` flag changes shader light counts. Keep the pilot's
-  practical lights visible and dim out-of-range intensity to zero. Prepare the
-  settled light rig before `compileAsync`, using the postprocessor render target.
-  Food upload scenes need their own asynchronously prepared lighting variant,
-  in addition to the gameplay variant; idle scheduling alone cannot make a
-  synchronous shader link non-blocking.
-- The non-retail kit now uses the accepted Pocha window helper and segmented
-  masonry openings. Distinct palettes and uses should share depth, sill/trim
-  scale and room detail. A dark rectangle over a solid wall is not equivalent
-  to the accepted deep-window construction.
+- `midnight.html` is the private Midnight Delivery entry. Its store is
+  `snack-attack-midnight-v1` plus the Midnight stereo prefix. Save identifiers,
+  never translated labels. Main, stunt, Overdub and the Mokpo study retain
+  their own storage, routes and presets. Preserve the offline allowlist in
+  `tools/midnight/assets.mjs`, per-model recipes and previews, and distribution
+  notes in [MIDNIGHT-RELEASE.md](MIDNIGHT-RELEASE.md).
+- Only Midnight opts into the extended shop apron grade and the grippier
+  truck tune in `src/midnight/handling.js`. Use `node tools/bench/midnight-handling.mjs`
+  to compare steering release against the original 7.5 response.
+  The shell, interior and driver share the display offset in
+  `cab.js`. Keep wheel hubs on the four native ray contacts. Buffer foot
+  actions across render frames until the next 120 Hz tick. Test a full
+  continuous supper trip with `tools/bench/midnight-campaign-browser.mjs`.
 
-- The authored building kit now contains six types: three food-shop/mixed-use
-  buildings plus an apartment walk-up, office and service workshop. The latter
-  use non-retail ground floors and distinct ochre/sage, blue/bronze and
-  charcoal/mustard palettes. A varied city block cannot be faked by repeating
-  restaurant shells with different signs.
-- Building recipes share authoring helpers, but separate GLBs still embed
-  separate textures. The test assembly now shares matching-resolution surface
-  texture objects at runtime, while retaining per-building AO. Its explicit
-  compatibility manifest removes source Street meshes/slab colliders; placement
-  transforms visible geometry, collision, lights and entrances together.
-  `building=street-assembly&world=pilot` has a 12 m road and 2.4 m pavements.
-  Its 140 m radius test bends passed full-throttle Pocha dry/wet laps. This does
-  not make tight urban junctions full-speed corners or validate arbitrary input.
-  See `tools/blender/STREET-ASSEMBLY.md` for measured clearance and limits.
-- The approved world-quality process uses one detailed building/shop pilot.
-  The user selected Patchwork Pocha, direction A. `?world=pilot` is the playable
-  sample and `/building-pilot.html` is its camera/lighting review. Its measured
-  cost is not a city-wide budget. Follow `WORLD-BUILDING-PILOT.md` before scaling.
-- Blender contact-shadow atlases need welded shared corners before unwrapping
-  batched face geometry; per-face islands can become subpixel. Preserve metre
-  UVs on UVMap, use an explicit second UV map for glTF occlusion, and keep atlas
-  gutters neutral under minification. Verify in Three.js, not only in Blender.
+- The bare site URL defaults to `expanse2`. Local Quick Start and Locations
+  recommend the explicit two-block Snack Street / Overdub route at dusk.
+  Keep explicit legacy routes `world=proc`,
+  `world=expanse`, and `world=block` working.
+- Stunt mode is isolated at
+  `world=pilot&building=stunt-block&gameplay=stunt`, including save and tuning
+  keys. Do not leak prototype behavior into the regular game.
+- The rejected 74-node rich-layout substitution is not live. Keep
+  `expanse-blueprint.js` / `expanse-rich-runtime.js` isolated until a reviewed
+  road plan and clearance gate replace it.
+- Preserve existing saves and unlocks. Four successful deliveries advance each
+  day phase; day 1–4 tapes unlock at 4/8/12/16 runs, while migrated version-2
+  saves retain earlier rewards.
 
-- Underwater chase cameras must inherit `cameraDist`, `cameraHeight` and
-  `cameraLookUp` from the road vehicle; generic defaults put the pocha camera
-  inside its cargo box. These are visual rig values, not swimming physics.
-- Run the direct abyss review hook after surface settings/lighting restoration.
-  Otherwise `?dive=1` can look different from entering through the real ramp.
-- Underwater light shafts need fading across their width as well as length.
-  Vertical-only alpha on a cone exposes hard polygon walls near the camera.
+## Gameplay and input
 
-- The default world is now `expanse2`. Keep `world=proc` explicitly in URLs;
-  deleting it no longer selects the compact circuit. The old Expanse remains
-  available as a comparison at `world=expanse`.
-- Four successful deliveries advance morning → afternoon → dusk → night →
-  next morning. `day-progress.js` owns the count; waiting and pickups do not
-  advance it. Day 1–4 tapes use 4/8/12/16 runs. Version-2 saves preserve old
-  3/6/9/12 rewards and persist Dive discovery separately in `unlockedTapes`.
-- Dive remains a launch-lip cue, and joins the 12-tape rack after playback.
-  Both media elements need gesture preparation; Web Audio gains own their
-  crossfade. The deck has transport and mute, with a fixed audio balance.
-- M6c GPU profiling found the major startup stall in shader `onFirstUse`.
-  With KHR parallel compilation, prepare programs against the same render target
-  as the postprocessor or the first frame recompiles a tone-mapping variant.
-  Async compilation still does not upload geometry/textures. Optional detail
-  mesh construction streams separately, with global collision ready at boot.
-- Asphalt uses world X/Z UVs so intersecting roads sample the same normal and
-  roughness pixels. Metre scale alone does not prevent orientation seams.
+- Mokpo reuses the shared cassette deck and soundtrack with all 12 tapes
+  available for listening. `snack-attack-mokpo-*` remembers its own selection;
+  never feed its session deliveries into main-game tape progression. Opening
+  the deck pauses gameplay/timers while music continues; closing retains a
+  pre-existing manual pause. The shared Soundtrack storage prefix defaults to
+  the original `snack-attack` keys, and the main rack keeps its day-reward note.
+- Courier equipment is opt-in and Mokpo-only. The controller's optional
+  locomotion modifiers preserve ordinary/stunt defaults; the umbrella changes
+  airborne descent/steering without adding ascent. Its fixed update runs before
+  the native character; tray contacts run after native character/prop physics.
+  A placed tray survives equipment switches, remains outside the global static
+  BVH, and protects road/door/occupied/edge/ceiling placement. Tow lines own only
+  the activity crate: native bounded impulses and local static-contact guards,
+  no transform teleporting or shared prop-solver changes. A rear-hitch line
+  survives equipment switches and entry; an unclipped hand line releases.
+  Recovery/reset releases lines and clears held input. Gear is session-only,
+  available during orders, and does not consume E/X or write unlock/save data.
+- Mokpo activities are independent session toys available during deliveries.
+  Its root arbitrates E/X once; shared ValleyDelivery defaults remain timed.
+  Relaxed delivery uses an explicit policy, not an infinite duration. Switching
+  to relaxed preserves food/destination and can regain timing only through a
+  fresh collection. Prop handling is an explicit courier capability; enabling
+  it must not enable stunt bails/dive. Native static prop contacts and all-eight-
+  corner ground support are opt-in for Mokpo's crate; old worlds keep defaults.
+- The keep-level tasting tray is a new menu dish, not a remapping. Mokpo's
+  opt-in job feeds `ValleyDelivery.stepFood()` after each native physics step;
+  render updates must not double-charge condition. Valid native wheel normals
+  compensate supported road grades locally; air/inversion/invalid support use
+  world-up. No passive decay or damage on foot, and zero condition can finish.
+  Ordinary Orders retains its world-up reference, decay and payout behavior.
+- Terrace Air is valley-only: native wheel-contact/pose scoring requires a
+  launch, controlled landing and stop in the runout. Retry clears attempt
+  evidence and preserves only a session best; deliveries disable scoring and
+  warps. No launch impulses, persistent rewards or vehicle-tune changes.
+- Its central ±3 m travel strip and reused ramp are cross-level; retain the
+  source's uphill profile and the shared bank/entry/exit height functions.
+  Full straight braking space stays clear before the stopped/backing bay.
+  Full-width native probes matter: centreline driving hid an underlay ridge
+  and a banked-to-flat exit step, both now fixed. Preserve the entire fast road.
+- River Market's twelve native props belong only to the valley study. Keep
+  them outside static BVH/bumper rays. Its `autoReturn:false` prop world owns
+  delayed occupancy-checked cleanup; the shared solver defaults to the prior
+  automatic return behavior. Manual reset is free-drive-only and protects both
+  current and home volumes from truck/courier overlap.
+- Harbor Crate Club uses native movable prop bodies, pose-based scoring and
+  session-only best/rounds. Keep its eight movable bodies outside the static
+  BVH; only the reset stand is static. Rerack only the bowling handles, and
+  consume E/X at the stand before offered-order acceptance.
+- `F` / Xbox `B` enters or exits vehicles. Space/A is contextual
+  handbrake/jump. Mouse and right-stick axes agree: positive X looks right and
+  positive Y looks down.
+  Pass frame seconds to `consumeLookAxes(dt)`: only stick velocity scales with
+  elapsed time; mouse/touch travel stays unscaled. Preserve the 60 Hz look rate.
+- The player controller and vehicle physics are native Three.js/BVH systems;
+  do not replace them with an embedded Sketchbook/Cannon runtime.
+- Capsule seam correction accumulates wall contacts only. Including walkable
+  floor normals in its horizontal guard cancels uphill speed at a ramp toe.
+  The courtyard check walks and sprints the actual ramp both directions.
+- Stunt pickup/drop-off is an on-foot interaction within 2 m of the authored
+  entrance with clear line of sight and E/X. The tall beacon is guidance, not
+  the interaction volume.
+- Snack Street's three shops are pilot-only. Bind them by stable assembly
+  entrance id and derive transformed pickup/routing points; do not copy world
+  coordinates or add them to the main city's eight-shop roster.
 
-- Escape/F3/pad View open Settings; backtick opens/closes tuning directly,
-  including from Settings. Preserve this user-approved split.
-- The pocha cab shares the exterior atlas's orange `#e3a000`, green `#83b716`
-  and trim `#3d3d3d`, recorded as `POCHA` in the colour bible and mirrored in
-  Blender's `BIBLE`. Use `principled(..., srgb=True)` for these sampled paint
-  hexes so exported linear factors match the sRGB atlas. The hippo enamel is
-  the bible's strawberry pink `#ff85b5`, also authored as sRGB.
+## World and rendering
 
-- Headless Blender 5.2 LTS: `--background --factory-startup --python`. Override with `BLENDER`.
-- Pass `--python-exit-code 1` before `--python`: Blender otherwise reports
-  success after Python exceptions and can leave an old preview beside a new GLB.
-- Every custom model ships `tools/blender/previews/<id>.png`. No PNG = unfinished. Show the PNG when reporting the model.
-- The cab's hippo is a separate Blender GLB with a `hippo_head` pivot. Keep the
-  node transform and animation in `dash-hippo.js`; do not merge the head into
-  the fixed body. The cab preview attaches the toy only after exporting the cab.
-- Add new snacks as new dishes. Do not remap an existing dish to prove a mesh.
-- Food GLBs: metres, origin at ground-centre, Principled BSDF only (`Base Color` / Roughness / Metallic / Specular IOR Level). Colour-bible hexes; a fourth hue is local snack colour, never a new HUD accent.
-- Runtime `food-display.js` normalises largest dimension to 1 m. Silhouette and colour beat millimetres.
-- Preview studio is for a ~12 cm subject. Key energy ~4. `view_transform = Standard`. Character-scale lights wash bible hexes to white.
-- A filled cone is a lidded cup. `end_fill_type='NOTHING'` plus a bottom disk, or you cannot see the contents.
-- When a still looks wrong, read `baseColorFactor` first. If the factor is right, the bug is the studio.
-- Do not treat Sketchfab dumps as a modelling method. `dakggochi.glb` is 165k tris of KakaoTalk photo planes.
-- Dev server is port **5273**, not 5173. Probe: `?intro=off&offer=1&accept=1&restaurant=<shopId>`. Look for `food display: <id> loaded on demand`.
-- Vehicles are a different axis contract (`normalize-vehicle.mjs`, +Z forward). Do not run food recipes through that pipeline.
-- District ids in the colour bible are frozen. Display names and palettes are the creative surface.
-- Pipeline: `tools/blender/` (`lib.py`, `recipes/`, `catalog.mjs`). `npm run blender` / `npm run blender-check`.
-- Four originals add **160 KB** of GLB. Preview PNGs live in `tools/blender/previews/` and are not shipped. Do not replace the 317 procedural buildings with unique GLBs — instance boxes + textures. Blender is for countable close-up objects (food, a shop kit, roof clutter), not the city mass.
-- Player locomotion is native to the current Three.js/BVH stack, not an embedded
-  Sketchbook/Cannon engine. Capsule: 1.72 m high, 0.32 m radius; fixed 120 Hz.
-- Mouse/right-stick horizontal look uses positive X = look right in both modes;
-  the vehicle chase camera is orbitable and pulls in against the city BVH.
-- Mouse/right-stick vertical look uses positive Y = look down in both modes.
-- Food GLBs are decoded and GPU-warmed incrementally after boot. An order offer
-  prioritizes its dish before acceptance; do not restore the catalog-wide
-  `compileAsync()` call, which did not upload geometry/textures and could spike.
-- Vehicle physics stays on the native BVH solver. The pocha uses a speed-ramped
-  Sketchbook-style roll influence, a wheel-centred lateral CoM, and forgiving
-  steering stability through its useful speed range. Steering alone should not
-  topple it; guard bilateral 45/60/near-max behavior with
-  `npm run vehicle-tuning-check`.
-- `F` / Xbox `B` is vehicle enter/exit. Space/A is contextual handbrake/jump.
-  `?mode=foot` starts the on-foot QA path.
-- Orders navigate from the active player's pose, but pickup/drop-off dwell is
-  deliberately still measured from the vehicle.
-- The external large-world contract is `WORLD-SWARM-BRIEF.md`: north is -Z,
-  metres/Y-up, 1,000 × 720 m, six frozen district ids, high-speed curve radius
-  at least 80 m, and separate visual/collision/roadgraph/landmark deliverables.
-- Live `?world=expanse` uses the validated 25-node/35-edge, 1,000 × 720 m
-  `expanse-layout.js` city. The direct 74/113 GLB substitution was rejected:
-  routing connectors became roads and widened lanes collided with massing and
-  spawn. Keep `expanse-blueprint.js` / `expanse-rich-runtime.js` isolated until
-  a reviewed road plan and clearance gate replace that approach.
-- `M` opens the north-up full-city map and `Escape` closes it. The map draws the
-  live route graph and pauses physics/orders; master mute lives in the cassette
-  deck.
-- The mini-map blade names the street from `expanse-street-names.js`, keyed by
-  edge id. Generated roads have routing handles, not signage, so a new edge
-  ships unnamed until that table covers it; `npm run expanse-check` gates it.
-  Off the carriageway the blade names the district instead, and a world with
-  no entry hides the blade rather than printing `ring_north_w` at the player.
-- Expanse collision remains one global BVH and street-life visuals use a 4 × 3
-  base/detail/micro grid. Do not introduce chunk-boundary physics seams without
-  profiling evidence that the BVH is a bottleneck.
-- A road network is not a city. The step every attempt at this world skipped is
-  the one that turns roads into blocks, blocks into lots and lots into
-  buildings. Generate it (`expanse-streets.js` → `expanse-blocks.js`); a
-  kilometre of hand-authored coordinates has failed here three times.
-- Side streets must **terminate on** an arterial as a T-junction, not keep
-  clear of it. Holding a clearance band around every skeleton road consumed
-  40 % of the ring interior as dead space and yielded 56 interior nodes; cutting
-  real junctions instead turned those corridors into frontage. That single
-  change is most of the density.
-- The ring is a belt through the city, not its coastline. Building only inside
-  it discards 270,000 m² of a 720,000 m² map.
-- A zero-length edge has no bearing, so it scrambles the rotation order at its
-  node and a planar face walk silently loses every block around it. Weld
-  coincident nodes before walking, and check the recovered face count against
-  Euler (`E − V + 1`) — silence is the failure mode.
-- `inradius = 2·area/perimeter` is an average. A block can average 18 m of
-  half-width and still pinch to 10 m, where opposing frontages grow through
-  each other. Clamp each side's depth by ray-casting to the wall that faces it.
-- When a per-edge polygon inset collapses, fall back to the **widest** setback
-  on the boundary, never the narrowest — the narrowest puts the block line
-  inside the ring's carriageway.
-- Offset lines for two nearly-parallel segments meet hundreds of metres away.
-  Treat turns under ~6° as straight and clamp any surviving mitre, or one block
-  corner lands on the far side of the map.
-- A junction whose roads leave within ~25° of each other is not a junction: it
-  encloses a sliver and reads on a plan as a road dangling in open ground.
-  Gate it, and size a corner plot from the depth of the road it turns *into*.
-- Review a generated city as a 2D drawing before extruding anything
-  (`npm run plan`, Quick Start `[5]`). Stats hide geometry faults that are
-  obvious in one picture.
-- Faces of a road graph are bounded by centrelines, so face area includes half
-  of every surrounding carriageway. Never compute building coverage from it.
-- `expanse-layout.js` carries real faults that the new gates surface and report
-  separately rather than fix: `west_bridge` crosses the ring at grade, and
-  `spine_south` joins two coincident nodes at (0, 250). Both are live.
-- A landmark added to a city whose plots are already settled belongs **on a
-  roof**, not on the ground. Crowning an existing building claims no land, can
-  collide with nothing, and needs none of the clearance rules the rest of the
-  city obeys. Dropping bespoke structures in means re-settling every plot.
-- Score a landmark host inside its own district. Score it citywide and the
-  score walks: the tallest building near an anchor is often over the district
-  line, which puts a named tower in the wrong neighbourhood.
-- Size an emissive detail for the distance it is *read* at, not the distance it
-  is modelled at. A 9 cm band on a 46 m mast is sub-pixel from the far bank,
-  which is exactly where a landmark has to work.
-- A pickup marker goes on the carriageway, not the pavement — the van has to be
-  able to stop on it. Offset it by a share of that road's own width, or a wide
-  arterial puts it in oncoming traffic and an alley puts it in a wall.
-- Prove a delivery loop routes in Node before the browser sees it: build the
-  road graph from the generator output and route every shop/anchor pair. Where
-  a helper wants a ground raycast, hand it the world's real ground as a
-  function (flat quads with the river cut out) rather than skipping what it
-  cannot test.
-- Bind gameplay to a **building id**, not a coordinate. A site that names its
-  `bld_*` and takes frontage, facing and district from that record cannot drift
-  when the generator is retuned; a hand-typed transform silently can.
-- Review destinations belong in the backtick menu, not in tribal knowledge.
-  Keep their URLs deterministic by replacing the query string so a stale
-  `?dive`, `?building` or `?props` flag cannot leak into the next scene. Preserve
-  the deployment base path, and use the bible's navigation cyan for the folder.
+- `/mokpo-study.html` is an isolated source-backed comparison, not a replacement
+  for the valley or main city. Its two hero placements fit Overture/East Asian
+  building outlines; facade/height/door and apron geometry are authored. Keep
+  original footprint ids, raw Copernicus samples and game grading distinct.
+  Its session delivery passes explicit job ids to `ValleyDelivery`; preserve
+  the default valley job ids and existing save isolation.
+  Mokpo's procedural neighborhood art interprets KTO reference photographs;
+  fictional signs, roof shapes, windows, furniture and plantings are authored,
+  not verified features of each address. Keep the art isolated in
+  `mokpo-neighborhood-art.js` and preserve the original footprint coordinates.
+- `world=harbor&harbor=routes` is the opt-in harbor route-choice prototype;
+  plain `world=harbor` keeps the oval comparison. Its metadata owns explicit
+  branch edges; do not connect all road nodes into one implicit loop. Keep
+  this variant's save/debug keys separate from the oval and other worlds.
+- Its optional loading jump is bound to `quay-workshop`, parallel to the coast.
+  Keep the entire 12 m coast bypass clear and use the exported ramp shell for
+  BVH collision. Remove both pavement and kerb triangles across its loading
+  apron; bench coarse terrain below the approach and landing.
+- Cat’s Cut is bound beside `harbor-dumpling`: a foot route through the upper
+  courtyard, with 1.35 m gates, a toast-window frontage and optional session-only
+  cat greeting. The toast window is scenery; the three delivery bindings stay
+  intact. Resolve animated parts through the sidecar/source node names because
+  Blender suffixes rebuilt objects and GLTFLoader sanitizes punctuation.
+- The isolated geodata study combines an OSM river-road subset with an authored
+  same-bank hill return. Its 7.23 km circuit is not a surveyed real road. Keep
+  the original strip selectable and source/adaptation metadata intact. Shop
+  entrances derive from placement transforms and facade metadata; rotated
+  building collision joins the road/terrain BVH.
+- Further valley scenery waits until ordinary play establishes that its
+  extracurricular physics loops are worth repeating. Scripted native checks
+  demonstrate function and clearance; they cannot certify subjective fun.
+
+- Bind gameplay sites to building ids, frontage, and entrance records—not
+  hand-typed transforms that drift when generation changes.
+- A road graph is not a city: generate streets → blocks → plots/buildings and
+  review the 2D plan before extrusion. Weld coincident nodes before planar face
+  walking; compare recovered faces with Euler (`E - V + 1`).
+- Expanse collision is one global BVH. Do not add chunk-boundary physics seams
+  without profiling evidence.
+- Pooled practical lights must remain visible; dim inactive light intensity to
+  zero. Changing `visible` changes shader light counts. Prepare the settled rig
+  against the postprocessor render target before async compilation.
+- Asphalt uses world X/Z UVs so intersecting roads share normal/roughness
+  sampling. Underwater cameras inherit the active vehicle's rig values.
+- Overdub road and skyline share one 384-square MilkDrop canvas, capped at
+  30 Hz and driven by gameplay time. Pause must not become a feedback time jump.
+  Render road layers before transparent route paint; clear Full-only layers in
+  Gentle/Off, Dive and visualizer failure, even when paused.
+- The stunt pocha's wider chase framing is user-approved. Keep its rear contacts
+  and nearby wake visible; preserve normal rig and cockpit framing. Camera
+  defaults must reset on garage swaps just like handling parameters.
+
+## Asset pipeline
+
+- Terrace construction receives the exported ramp sidecar through
+  `terraceRampMetadata`; browser boot fetches it, and native checks read the
+  same JSON. Avoid static JS imports from `public/`, which trigger Vite dev
+  asset warnings. The visual uses the layout's exact graded ramp matrix.
+- Every custom 3D model ships `tools/blender/previews/<id>.png`. No PNG means
+  unfinished, and the preview must be shown when reporting the model.
+- Headless Blender: `--background --factory-startup --python-exit-code 1
+  --python <recipe>`. `--python-exit-code 1` prevents false success with stale
+  outputs.
+- Harbor bowling, loading-ramp and courtyard recipes are MCP-only exceptions:
+  model, export and render in live Blender through MCP; keep their required
+  PNGs and separate checkpoints. Do not run those recipes with the CLI.
+- Food GLBs use metres, ground-centre origin, Principled BSDF, and the colour
+  bible. Runtime normalizes their largest dimension to 1 m; silhouette and
+  colour matter more than millimetres. Add a new dish instead of remapping an
+  existing one.
+- Vehicles use a different +Z-forward normalization contract. Never run vehicle
+  assets through the food pipeline.
+- Use Blender for countable close-up objects, not hundreds of unique city
+  buildings. The city mass remains instanced geometry plus textures.
+- Verify exported assets in Three.js, not only Blender. For sampled paint hexes,
+  author sRGB values explicitly so exported linear factors match the atlas.
+
+## Validation shortcuts
+
+- Dev server convention is port 5273, but probe it before reuse because it may
+  be another checkout or stale bundle.
+- Use the narrowest relevant script in `package.json`; use
+  `npm run build -- --configLoader runner` in the restricted environment.
+- `npm run snack-street-check` is the proof for all three authored pilot
+  deliveries. `npm run vehicle-tuning-check` guards pocha rollover behavior.
+  `npm run stunt-check` covers the isolated stunt rules.
+- Browser checks do not prove physical controller behavior, real-device mobile
+  behavior, sustained performance, or player feel. Report those separately.
+
+Keep this file short. Add a fact only when it is proven, portable, and likely
+to prevent redundant or regressive work; replace obsolete facts instead of
+appending history.

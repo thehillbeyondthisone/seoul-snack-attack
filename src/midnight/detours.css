@@ -1,0 +1,49 @@
+.map-choices{min-width:0}
+.map-choices .map-route{font-size:14px;margin-bottom:0}
+.map-choices .places{display:grid;gap:14px;margin:10px 0 14px}
+.map-stops{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.detours{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;--stub:51px}
+#page .places .detour{
+  --stock:#83e5f6;min-width:0;padding:0 0 6px;overflow:hidden;
+  background:#fff9e8;box-shadow:0 3px var(--ink);line-height:1.25;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+#page .places [data-pin=bus]{--stock:#ffdb60}
+#page .places [data-pin=sauna]{--stock:#ffabc0}
+.detour .stub{width:100%;display:flex;align-items:center;height:var(--stub);
+  border-bottom:2px dashed var(--ink);margin-bottom:4px;
+  background:radial-gradient(#21183226 .85px,transparent 1px) 0 0/5px 5px,var(--stock)}
+.stub span{align-self:flex-start;margin-top:6px;padding:3px 5px;background:var(--ink);
+  color:var(--paper);font:900 13px/1 var(--mono);border-radius:0 4px 4px 0}
+.stub svg{flex:1;min-width:0;height:100%;margin-right:3px;transition:transform .16s}
+.detour strong{font-weight:900;font-size:14px;letter-spacing:-.02em}
+.detour small{font-size:12px;color:#714432}
+#page .places .detour[aria-current]{background:var(--mint)}
+#page .places .detour:is(.preview,:focus-visible,:hover){background:var(--gold);transform:translateY(-2px)}
+.detour:is(.preview,:focus-visible,:hover) svg{transform:rotate(-6deg) scale(1.08)}
+#page .places .detour:active{transform:translateY(2px)}
+.map-layout #bigmap{align-self:start}
+@media (min-width:610px){
+  .map-layout #bigmap{position:sticky;top:0}
+}
+@media (max-width:790px),(max-height:620px){
+  .detours{--stub:42px;gap:6px}
+  .detour strong{font-size:12px}
+  .detour small{font-size:11px}
+  .stub span{padding:3px;font-size:12px}
+  .map-choices .map-route{font-size:13px}
+  .map-stops{gap:6px}
+  #page .map-stops button{padding:5px 7px;font-size:13px}
+}
+@media (max-width:499px),(max-width:700px) and (orientation:portrait){
+  #page:has(.map-layout){padding:14px}
+  #page:has(.map-layout) h2{font-size:24px}
+  #page:has(.map-layout) .kicker{float:right;line-height:2;font-size:12px}
+  #page .map-layout{gap:12px;margin-top:8px;grid-template-columns:minmax(0,1fr)}
+  .map-layout .map-choices,.map-choices .places{display:contents}
+  .map-layout #bigmap{grid-row:3;position:static;justify-self:center;max-width:max(176px,calc(92dvh - 340px))}
+}
+@media (max-width:350px){
+  .detour strong{font-size:11px}
+  .detour small{font-size:10px}
+  .stub span{font-size:10px}
+}

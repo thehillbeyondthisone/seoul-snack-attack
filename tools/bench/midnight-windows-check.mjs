@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import * as THREE from 'three';
+import {createMokpoWorld} from '../../src/world/mokpo-study.js';
+import {lightStreet,festivalCircuit} from '../../src/midnight/festival-lights.js';
+import {createWindows} from '../../src/midnight/windows.js';
+
+const read=path=>JSON.parse(readFileSync(path));
+const data=read('public/data/mokpo-study.json');
+const metadata=Object.fromEntries(data.placements.map(p=>[p.id,read('public/assets/world/'+p.id+'.json')]));
+const world=createMokpoWorld(data,{metadata});
+const scene=new THREE.Scene(), player={activePosition:world.spawn.position.clone()};
+const {bvh,collision}=world;
+const initial=collision.attributes.position.array.slice();
+const restore=lightStreet(world,festivalCircuit(world.index.points),{});
+const glass=world.group.getObjectByName('mokpo-art/glass');
+const {position,midnightWindows:light}=glass.geometry.attributes;
+const panes=[];
+for(let i=0;i<position.count;i+=6){
+  const base=new THREE.Vector3().fromBufferAttribute(position,i);
+  const edge=new THREE.Vector3().fromBufferAttribute(position,i+1).sub(base);
+  const height=position.getY(i+2)-base.y, width=edge.length();
+  const lit=new THREE.Vector3().fromBufferAttribute(light,i).length()>.1;
+  if(height>1 && lit)panes.push({base,edge:edge.normalize(),width,height});
+}
+const begin=performance.now();
+const neighbors=createWindows({scene,world,player});
+const ms=performance.now()-begin;
+assert.equal(scene.children.length,1);
+const {geometry,material}=scene.children[0];
+const {sill,frame}=geometry.attributes;
+assert.equal(geometry.instanceCount,sill.count);
+let homes=0,shops=0;
+for(let i=0;i<sill.count;i++){
+  const point=new THREE.Vector3().fromBufferAttribute(sill,i);
+  const width=frame.getZ(i),height=frame.getW(i);
+  const match=panes.find(p=>{
+    const x=point.clone().sub(p.base),along=x.dot(p.edge);
+    if(along<width*.5 || along>p.width-width*.5 || x.y<0 || x.y+height>p.height)return false;
+    const depth=x.z*p.edge.x-x.x*p.edge.z;
+    return Math.abs(depth-.011)<.001;
+  });
+  assert.ok(match,'portrait '+i+' fits behind the trim of a lit pane');
+  if(match.height>2)shops++;else homes++;
+}
+assert.ok(homes>25 && homes<90);
+assert.equal(shops,4);
+const u=material.uniforms;
+neighbors.update(.05,{beat:1});
+neighbors.ring();
+const location=player.activePosition.clone();
+player.activePosition.x+=55;
+neighbors.update(0,{});
+assert.ok(u.bell.value.equals(location));
+assert.equal(u.since.value,0);
+const time=u.time.value;
+neighbors.update(.5,{reduced:true});
+assert.equal(u.time.value,time);
+assert.equal(u.motion.value,0);
+assert.equal(u.since.value,.5);
+let disposed=0;
+for(const obj of [geometry,material])obj.addEventListener('dispose',()=>disposed++);
+neighbors.dispose();neighbors.dispose();
+assert.equal(disposed,2);
+assert.equal(scene.children.length,0);
+restore();
+assert.equal(world.bvh,bvh);
+assert.equal(world.collision,collision);
+assert.deepEqual(world.collision.attributes.position.array,initial);
+assert.equal(glass.geometry.getAttribute('midnightWindows'),undefined);
+console.log('PASS lit panes, trim clearance, bell source, pause, reduced motion and collision integrity',{homes,shops,ms});

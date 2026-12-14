@@ -63,6 +63,7 @@ export function createCourierModel() {
 export function animateCourier(root, dt, { speed = 0, state = 'idle', grounded = true, turn = 0, impact = 0, tumbleSide = 1 } = {}) {
   const rig = root.userData.rig;
   if (!rig) return;
+  if (rig.animate) return rig.animate(dt, { speed, state, grounded, turn, impact, tumbleSide });
   root.userData.phase = (root.userData.phase || 0) + dt * (3.2 + speed * 1.35);
   const moving = grounded ? THREE.MathUtils.clamp(speed / 5.8, 0, 1) : 0;
   const swing = Math.sin(root.userData.phase) * moving;

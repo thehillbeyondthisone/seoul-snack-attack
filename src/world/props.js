@@ -19,6 +19,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { mulberry32, tileSeed } from '../core/rng.js';
 import { PropWorld } from '../physics/prop-world.js';
 import { PROPS, DEFAULT_DENSITY } from './data/props.js';
+import { COURIER_PLAYGROUND } from '../game/courier-playground-layout.js';
 
 const CATALOG_URL = 'assets/props/catalog.json';
 const BASE_SEED = 20260813;
@@ -72,6 +73,14 @@ export async function loadProps(scene, city, { mode = 'world', seed = BASE_SEED,
 
   mark = t(`loaded ${defs.size} prop meshes`, mark);
 
+  const bowling=city.metadata?.harborRoutes&&city.metadata.bowling;
+  let bowlingPlacements=[];
+  if(bowling&&['stunt','courier-playground'].includes(mode)){
+    const kit=await import('./harbor-bowling-kit.js');
+    await kit.loadHarborBowlingDefs(loader,defs,withBase);
+    bowlingPlacements=kit.harborBowlingPlacements(bowling,city);
+  }
+
   const group = new THREE.Group();
   group.name = 'props';
   scene.add(group);
@@ -84,7 +93,13 @@ export async function loadProps(scene, city, { mode = 'world', seed = BASE_SEED,
     ? layoutGallery(defs, city)
     : mode === 'stunt'
       ? layoutStunt(defs, city)
+    : mode === 'courier-playground'
+      ? (city.metadata?.playground || COURIER_PLAYGROUND).props.filter(p => defs.has(p.key)).map(p => ({
+        key: p.key, position: new THREE.Vector3(p.point[0], city.findGround(...p.point)?.point.y ?? 0, p.point[1]),
+        quaternion: new THREE.Quaternion(), tile: 0,
+      }))
     : layoutWorld(defs, city, seed, lampAnchors, t, density);
+  placements.push(...bowlingPlacements);
   mark = t(`placed ${placements.length}`, mark);
 
   // ---- Render: one InstancedMesh per prop type ---------------------------
@@ -112,7 +127,7 @@ export async function loadProps(scene, city, { mode = 'world', seed = BASE_SEED,
 
   // ---- Physics bodies ----------------------------------------------------
   const handleToPlacement = new Map();
-  if (mode === 'world' || mode === 'stunt') {
+  if (mode === 'world' || mode === 'stunt' || mode === 'courier-playground') {
     for (const pl of placements) {
       const def = defs.get(pl.key);
       const meta = def.meta;
@@ -124,6 +139,7 @@ export async function loadProps(scene, city, { mode = 'world', seed = BASE_SEED,
         mass: massOf(def),
         shape: meta.shape === 'cylinder' ? 'cylinder' : 'box',
         static: meta.body === 'static',
+        restitution:meta.restitution,friction:meta.friction,
         userData: pl.key,
       });
       pl.handle = handle;
@@ -148,6 +164,7 @@ export async function loadProps(scene, city, { mode = 'world', seed = BASE_SEED,
     for (const mesh of dirty) mesh.instanceMatrix.needsUpdate = true;
   }
 
+  const resetListeners=new Set();
   return {
     group, catalog, defs, placements, world: propWorld, lampAnchors, update,
     stats: { placed: placements.length, types: byKey.size, bodies: propWorld.bodies.size },
@@ -160,12 +177,15 @@ export async function loadProps(scene, city, { mode = 'world', seed = BASE_SEED,
     grab: (...args) => propWorld.grab(...args),
     holdAt: (...args) => propWorld.holdAt(...args),
     releaseHeld: (...args) => propWorld.releaseHeld(...args),
-    reset() { propWorld.resetAll(); update(); },
+    onReset(listener) { resetListeners.add(listener);return ()=>resetListeners.delete(listener); },
+    resetHandles(handles) { propWorld.resetHandles(handles);update(); },
+    reset() { propWorld.resetAll(); update();for(const listener of resetListeners)listener(); },
     dispose() { scene.remove(group); },
   };
 }
 
 function layoutStunt(defs, city) {
+  if (city.metadata?.harborStudy) return city.metadata.playground.props.filter(p=>defs.has(p.key)).map(p=>({key:p.key,position:new THREE.Vector3(p.point[0],city.findGround(...p.point)?.point.y??0,p.point[1]),quaternion:new THREE.Quaternion(),tile:0}));
   const keys = ['street:0', 'street:2', 'street:0', 'street:2', 'street:13', 'bikes:2'];
   if (keys.some((key) => !defs.has(key))) return [];
   if (city.metadata?.stuntFixture) {

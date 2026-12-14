@@ -1,0 +1,84 @@
+{
+  "id": "valley-roadside-stop",
+  "bounds": [
+    [
+      -3.5999999046325684,
+      0.0,
+      -2.004326105117798
+    ],
+    [
+      3.5999999046325684,
+      3.677960157394409,
+      2.00569224357605
+    ]
+  ],
+  "collision": [
+    {
+      "name": "shelter post",
+      "center": [
+        -3,
+        1.55,
+        1.4
+      ],
+      "size": [
+        0.18,
+        3.1,
+        0.18
+      ]
+    },
+    {
+      "name": "shelter post",
+      "center": [
+        -3,
+        1.55,
+        -1.4
+      ],
+      "size": [
+        0.18,
+        3.1,
+        0.18
+      ]
+    },
+    {
+      "name": "shelter post",
+      "center": [
+        3,
+        1.55,
+        1.4
+      ],
+      "size": [
+        0.18,
+        3.1,
+        0.18
+      ]
+    },
+    {
+      "name": "shelter post",
+      "center": [
+        3,
+        1.55,
+        -1.4
+      ],
+      "size": [
+        0.18,
+        3.1,
+        0.18
+      ]
+    },
+    {
+      "name": "shelter bench",
+      "center": [
+        0,
+        0.67,
+        -0.85
+      ],
+      "size": [
+        4.2,
+        0.13,
+        0.86
+      ]
+    }
+  ],
+  "source": "Original Seoul Snack Attack Blender scenery",
+  "polygonCount": 2249
+}

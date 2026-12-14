@@ -1,0 +1,478 @@
+:root{
+  --ink:#211832;--panel:#211832ed;--paper:#fff2d5;--gold:#ffde48;--hot:#ff574f;
+  --pink:#ff88a3;--mint:#70f1d0;--edge:clamp(12px,2.25vw,36px);
+  --heavy:Impact,"Arial Black",sans-serif;--mono:Consolas,"Courier New",monospace;
+  color:var(--paper);background:var(--ink);font:600 16px/1.4 "Segoe UI","Malgun Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+body,p,h1,h2,h3,dl,dd{margin:0}
+body{overflow:hidden;user-select:none}
+button,a,input{font:inherit;touch-action:manipulation}
+button{cursor:pointer;color:inherit;border:0;background:none;padding:0}
+button:disabled{opacity:.55;cursor:auto}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #35d6eb;outline-offset:3px}
+button:not(:disabled){transition:color .14s,background-color .14s,transform .14s}
+button:not(:disabled):active{transform:translateY(2px)}
+button:hover:not(:disabled){color:var(--gold)}
+[hidden],#player-interaction-prompt{display:none!important}
+#app,.screen,#play-hud,#music-ui{position:fixed;inset:0}
+#app canvas{display:block}
+#music-ui{pointer-events:none;z-index:110}
+#title{display:flex;align-items:center;padding-left:6vw;
+  background:linear-gradient(90deg,#160c2eea,#20113485 32%,transparent 61%),linear-gradient(0deg,#1a102888,transparent 23%)}
+.title-content{width:min(40vw,72vh,660px)}
+.brand{position:relative;font-size:min(4vw,7.2vh,66px);transform:rotate(-5deg);margin:0 0 .96em}
+.station,.byline,.kicker,#chapter,#paper header,#dj,#award span,#units,#book,#streak{font-family:var(--mono);font-weight:bold;text-transform:uppercase;letter-spacing:.09em}
+.station{font-size:clamp(11px,.27em,19px);margin:0 0 .7em .38em;color:var(--paper)}
+.station i{color:var(--hot)}
+h1{font-family:var(--heavy);line-height:.88;letter-spacing:-.022em;transform:skew(-6deg);font-weight:400;font-size:2.68em;
+  -webkit-text-stroke:.052em var(--ink);paint-order:stroke fill;text-shadow:.016em .046em var(--ink),.009em .084em #da3a39,.02em .12em var(--ink)}
+h1>b,h1>span{display:block;width:max-content;font-weight:inherit}
+h1>span{font-size:.53em;color:var(--mint);letter-spacing:.02em;line-height:1.06}
+h1>b:first-of-type{color:var(--gold)}
+h1>b span{color:#ff764c}
+#mascot{position:absolute;width:30%;right:4%;top:2%;transform:rotate(18deg);filter:drop-shadow(0 5px 0 var(--ink));animation:bop 4s ease infinite}
+#mascot svg,#face svg,.choir svg,.results svg{display:block;width:100%;height:auto}
+.edition{display:inline-block;position:relative;margin:.5em 0 0 1.3em;letter-spacing:.12em;
+  font:900 .44em "Arial Black",sans-serif;background:var(--hot);color:white;padding:.22em .8em;
+  border:3px solid var(--ink);box-shadow:4px 4px var(--ink);transform:rotate(3deg)}
+.byline{position:absolute;bottom:18px;right:24px;font-size:11px;opacity:.8;text-shadow:1px 2px 3px black}
+#title-menu{width:max-content;max-width:100%;padding-left:.5vw}
+.primary,#page button.primary{
+  display:inline-flex;align-items:center;justify-content:space-between;gap:1.5em;border:3px solid var(--ink);border-radius:10px;
+  box-shadow:0 5px var(--ink);padding:.64em 1.1em;color:var(--ink);background:var(--gold);font-weight:900}
+.primary:after{content:'▶';font-size:.8em}
+#begin{font-size:clamp(18px,2.4vh,28px);min-width:min(100%,280px);width:100%}
+.primary:hover:not(:disabled),#page .primary:hover{background:var(--mint);color:var(--ink);transform:translateY(-2px)}
+#title-choices{display:flex;flex-wrap:wrap;gap:clamp(10px,1.6vw,36px);margin-top:14px}
+#title-choices button{padding:7px 0;font-weight:700;text-shadow:0 1px 3px #1a1028}
+#title-choices button[data-action=language]{color:var(--mint)}
+#title-choices button[data-action=language]:hover{color:var(--gold)}
+html:lang(ko) body{word-break:keep-all;overflow-wrap:anywhere}
+html:lang(ko) :is(h2,h3,#objective,#chapter,#dj,#award,#teaching,#page button,#speed){
+  font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;letter-spacing:-.02em;font-weight:900}
+html:lang(ko) h2{font-size:clamp(26px,3.1vw,43px);line-height:1.22}
+html:lang(ko) #speed{font-family:var(--heavy),"Malgun Gothic",sans-serif}
+html:lang(ko) #speed:has(+ #units:empty){font-size:30px}
+html:lang(ko) #teaching{line-height:1.45}
+html:lang(ko) #touch-controls .drive::before{content:'가속'}
+html:lang(ko) #touch-controls .drive::after{content:'제동'}
+html:lang(ko) #touch-controls .steer::before{content:'조향'}
+html:lang(ko) #touch-controls.on-foot .drive::before{content:'전진'}
+html:lang(ko) #touch-controls.on-foot .drive::after{content:'후진'}
+html:lang(ko) #touch-controls.on-foot .steer::before{content:'이동'}
+#saved{font:700 13px var(--mono);color:var(--mint);margin-top:.3em}
+#load{display:flex;align-items:center;gap:14px;padding:1.2em;font-size:18px}
+#load i{border:4px solid var(--hot);border-right-color:var(--gold);border-radius:50%;width:24px;height:24px;animation:spin .65s infinite linear}
+@keyframes spin{100%{transform:rotate(360deg)}}
+@keyframes bop{50%{transform:translateY(-5%) rotate(9deg)}}
+/* A torn ticket at the top left, clock and bell at the lower corners. */
+/* Mission and radio copy wrap independently. Stack them in flow so the
+   book remains tappable even when the title goes to a second line. */
+#play-hud{pointer-events:none;text-shadow:0 1px 1px #120a24;display:grid;padding:var(--edge);
+ grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr) auto;
+ gap:8px 14px;justify-items:start;align-content:start}
+/* Warm the HUD's text and panel layers under the loading screen. The inert
+   panels are below one 8-bit opacity step and retire before the title menu. */
+#title:has(#load:not([hidden])) ~ #play-hud[hidden]{display:block!important;opacity:.001}
+#play-hud button{pointer-events:auto}
+#corner,#cab,#powers,#context,#award,#combo,#gps{position:absolute}
+#docket,#show{grid-column:1/-1}
+#docket{width:min(31vw,335px);text-shadow:none}
+#mission{display:grid;width:100%;gap:2px;text-align:left;background:var(--paper);color:var(--ink);padding:12px 18px 13px;
+ border-left:7px solid var(--hot);border-radius:3px 9px 9px 3px;box-shadow:0 4px #21183291}
+#mission:hover{background:#fff9ea;color:var(--ink)}
+#chapter{font-size:12px;color:#ac3341}
+#objective{font-weight:900;line-height:1.16;font-size:clamp(16px,1.5vw,22px)}
+#details{font-size:13px;opacity:.84;line-height:1.4}
+#book{background:var(--panel);font-size:12px;border-radius:0 0 9px 9px;padding:6px 13px;color:var(--gold)}
+#corner{top:var(--edge);right:var(--edge);display:flex;align-items:start;gap:14px}
+#minimap{width:clamp(120px,13.5vw,220px);border:3px solid var(--paper);border-radius:50%;position:relative;box-shadow:0 3px 0 var(--ink)}
+#radar{width:100%;display:block;border-radius:50%}
+#minimap b{position:absolute;bottom:-8px;left:calc(50% - 11px);font:900 13px var(--mono);padding:3px 7px;border-radius:4px;color:var(--ink);background:var(--paper)}
+#pause,#break{width:42px;height:42px;display:flex;justify-content:center;gap:4px;align-items:center;background:var(--panel);border:2px solid #fff2d5ae;border-radius:50%}
+#pause i{height:14px;width:4px;background:currentColor}
+#gps{display:flex;flex-direction:column-reverse;align-items:center;transform:translate(-50%,-100%);filter:drop-shadow(0 2px 2px #2b123eaa)}
+#gps.below{flex-direction:column}
+#gps span{white-space:nowrap;background:#c22657;color:white;border:2px solid #ffece2;border-radius:8px;font:900 14px var(--mono);padding:4px 8px}
+#gps i{font:22px/1 Arial;color:#ff5074;-webkit-text-stroke:1px white}
+#cab{left:var(--edge);bottom:var(--edge);display:grid;gap:5px}
+#sound-unlock{font-size:13px;padding:8px 12px;background:var(--gold);color:var(--ink);border-radius:8px;text-shadow:none}
+#speedometer,#score{filter:drop-shadow(0 3px 0 var(--ink))}
+#speed{font:italic 400 clamp(40px,5vw,74px)/1 var(--heavy);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill}
+#units{font-size:14px;color:var(--gold);background:var(--panel);padding:4px}
+#tapes{display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:8px;padding:9px 13px;font:700 13px var(--mono);width:max-content;max-width:23vw}
+.tape-icon{background:var(--mint);position:relative;flex:none;width:26px;height:18px;border-radius:3px}
+.tape-icon:before{content:'';position:absolute;inset:4px 3px 6px;border:3px dotted var(--mint);border-radius:4px;background:var(--ink)}
+.tape-icon:after{content:'';position:absolute;inset:auto 5px 0;height:3px;background:var(--ink)}
+#now{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#powers{right:var(--edge);bottom:var(--edge);display:grid;justify-items:end;gap:8px}
+#powers-row,#gear{display:flex;gap:7px}
+#powers button,#context button{font-weight:800;background:var(--panel);border:2px solid #fff2d596;border-radius:9px;padding:9px 12px;box-shadow:0 3px var(--ink);touch-action:none}
+kbd{display:inline-block;border:1px solid #dccfcc80;border-radius:4px;padding:2px 5px;font:700 14px var(--mono)}
+#powers #bell,#context #interact{color:var(--ink);border-color:var(--ink);background:var(--gold)}
+#powers #bell{background:linear-gradient(to right,#75f9d2 var(--charge,0%),var(--gold) var(--charge,0%))}
+#bell kbd{border-color:#57332380}
+#context{bottom:calc(var(--edge) + 6px);left:50%;width:min(42vw,600px);text-align:center;transform:translateX(-50%)}
+#notice,#teaching{background:var(--panel);border-radius:8px;padding:8px 14px;font-size:14px;width:fit-content;margin:6px auto 0}
+#notice{color:var(--mint);margin-bottom:6px}
+#teaching:empty,#notice:empty{display:none}
+#show{display:flex;align-items:center;width:min(30vw,330px);background:var(--panel);padding:12px 14px 14px 7px;border-radius:12px;font-size:14px;gap:7px;line-height:1.4}
+#dj{color:var(--mint);font-size:12px;letter-spacing:.07em}
+#face{width:56px;flex:none}
+#award{top:var(--edge);left:50%;margin-left:-140px;width:280px;display:grid;background:var(--gold);border:3px solid var(--ink);outline:2px dashed #bf5f2c;outline-offset:-8px;
+ box-shadow:0 5px var(--ink);color:var(--ink);text-shadow:none;text-align:center;padding:13px 15px 16px;transform:rotate(-3deg);line-height:1.22}
+#award b{font-size:22px;font-weight:900}
+#award span{font-size:12px;color:#982e3c}
+#award small{font-size:13px}
+#combo{right:var(--edge);top:calc(var(--edge) + clamp(136px,15vw,244px));font:900 24px "Malgun Gothic",sans-serif;color:#fff1c7;transform:rotate(5deg);text-shadow:3px 3px 0 var(--ink);-webkit-text-stroke:4px var(--ink);paint-order:stroke fill}
+#combo b{font:italic 52px var(--heavy);color:var(--gold)}
+#rally{position:absolute;top:var(--edge);left:50%;transform:translateX(-50%);width:min(310px,32vw);
+ padding:9px 22px;background:var(--panel);border-radius:12px;text-align:center;font:900 14px var(--mono);color:var(--paper)}
+#rally div{position:relative;margin:16px 0 11px;height:6px;background:#c14a72;border-radius:4px}
+#rally #split,#rally span{position:absolute;top:50%;transform:translate(-50%,-50%)}
+#rally #split{height:14px;width:3px;background:var(--paper)}
+#rival svg{display:block;width:38px;height:38px}
+#rally #driver{height:16px;width:16px;background:var(--mint);border:3px solid var(--ink);border-radius:50%;box-shadow:0 0 0 2px white}
+#rally small{color:var(--gold);font-size:13px}
+#rally.air #rival{display:none}
+#rally.ghost #rival svg{display:none}
+#rally.ghost #rival{width:23px;height:23px;border:3px dashed #abfff0;border-radius:50%;background:#18657499}
+#rally.air #split{background:var(--gold);height:12px;width:32%;border-radius:9px}
+#play-hud:has(#rally:not([hidden])) #award{top:calc(var(--edge) + 104px)}
+/* Account for longer controller bindings and the airborne hop prompt.
+   The center column gets the actual gap between the radio and powers. */
+@media(min-width:610px) and (orientation:landscape), (min-width:701px){
+  body:not(.touch-controls-active) :is(#cab,#context,#powers){position:static;grid-row:4;align-self:end}
+  body:not(.touch-controls-active) #cab{grid-column:1;width:23vw}
+  body:not(.touch-controls-active) #context{grid-column:2;justify-self:center;transform:none;width:100%;max-width:600px;margin-bottom:6px}
+  body:not(.touch-controls-active) #powers{grid-column:3;justify-self:end}
+}
+/* Open journal */
+#menu,#error{z-index:90;background:#140c29ac;backdrop-filter:blur(9px);display:grid;place-items:center;padding:var(--edge)}
+#paper,#error>div{color:var(--ink);width:min(880px,100%);background:var(--paper);border:3px solid var(--ink);border-radius:16px;box-shadow:0 8px 0 var(--ink);overflow:hidden;display:flex;flex-direction:column;
+ max-height:min(86dvh,850px);min-height:0;align-self:center}
+#paper header{display:flex;align-items:center;justify-content:space-between;background:var(--hot);padding:8px 22px;font-size:14px;border-bottom:3px solid var(--ink)}
+#paper header span{text-wrap:balance}
+#paper header button{font-weight:bold;font-size:22px;width:36px}
+#tabs{background:var(--ink);color:var(--paper);display:flex;overflow:auto;padding:0 6px;flex-shrink:0}
+#tabs button{padding:12px clamp(10px,1.5vw,24px);font-size:14px;flex:1;white-space:nowrap}
+#tabs button[aria-pressed=true]{color:var(--ink);background:var(--gold)}
+#tabs button:focus-visible{outline-offset:-3px}
+#page,#error>div{padding:clamp(18px,3vw,38px);overflow:auto;scrollbar-color:#c06141 #ead7b0;overscroll-behavior:contain}
+#page>p:not(.kicker),#page .map-layout p,#error p{margin:12px 0 20px;max-width:68ch}
+h2{font:400 clamp(32px,3.4vw,54px)/1.1 var(--heavy);text-transform:uppercase}
+h3{margin:24px 0 10px;font:900 15px var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.kicker{font-size:14px;color:#ab3043;margin-bottom:7px}
+.fine{font-size:14px;color:#684f51}
+#page a{color:#92323d}
+#page button{color:var(--ink);font-weight:800;border:2px solid var(--ink);border-radius:8px;padding:9px 13px}
+#page button:not(:disabled):hover,#page button:focus-visible{background:#ffe476;color:var(--ink)}
+.actions,.goals,.places{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:18px 0}
+.goals b,.reward{background:#211832;color:var(--mint);font:700 15px var(--mono);padding:9px 13px;border-radius:5px}
+dl{display:grid;grid-template-columns:repeat(2,1fr);gap:0 28px}
+dl div,.settings label,#page .settings button{display:flex;align-items:center;justify-content:space-between;gap:8px;border:0;border-bottom:1px dashed #6e4f57;border-radius:0;padding:10px 0}
+dl{font-size:14px}
+dd{font-weight:800;text-align:right}
+.settings{display:grid;margin-top:12px}
+.settings input{accent-color:#b43745;margin-left:auto;width:40%}
+.settings output{width:44px;text-align:right}
+.settings b{font:bold 16px var(--mono);padding:4px 10px;border-radius:4px;background:#dfcba7}
+.settings [aria-pressed=true] b{background:var(--mint)}
+.tickets,.stamps{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stamps{grid-template-columns:repeat(3,1fr)}
+.tickets button,.stamps button{display:flex;flex-direction:column;text-align:left;gap:3px}
+.tickets span,.stamps span{font-size:14px;font-weight:600;line-height:1.34}
+.stamps strong{display:flex;align-items:center;gap:6px;line-height:1.14;margin-bottom:4px}
+.stamps svg{width:50px;height:50px;flex:none;transform:rotate(-7deg)}
+.stamps em{display:block;font:900 12px/1.55 "Malgun Gothic",sans-serif;color:#97304b}
+.stamps .earned em{color:#18504f}
+#page .stamps button{background:#fffae8;border-color:#54354d;box-shadow:0 3px #54354d}
+#page .stamps button.earned{background:#a2ebcd}
+#page .stamps button:hover,#page .stamps button:focus-visible{background:var(--gold)}
+.stamps button:hover svg,.stamps button:focus-visible svg{transform:rotate(9deg)}
+#music-ui .rack-note{color:#ffe0a5;font-size:13px}
+#music-ui .tc-status{color:#bde5cd;font-size:10px}
+#page button.earned{background:#a2ebcd}
+#page button[data-order]:not(:disabled){background:#ffde74}
+.map-layout{display:grid;grid-template-columns:1.1fr 1fr;gap:22px;margin-top:14px}
+@media(min-width:701px) and (max-height:870px){
+  #page:has(.map-layout){padding:16px 24px}
+  #page:has(.map-layout) h2{font-size:32px}
+  #page:has(.map-layout) .kicker{float:right;line-height:2.5}
+  .map-layout{grid-template-columns:minmax(310px,calc(86dvh - 202px)) minmax(45%,1fr);margin-top:10px}
+}
+#bigmap{width:100%;min-width:0;border-radius:12px}
+.map-route{margin:0 0 15px}
+.map-stop{display:block;color:#aa2853;font-weight:900;margin-bottom:6px;font-size:17px;font-variant-numeric:tabular-nums}
+#page .places .preview{background:var(--gold);box-shadow:0 2px var(--ink)}
+#page .places button{padding:6px 8px;font-size:14px}
+.places b{border-radius:50%;padding:1px 5px}
+.choir{display:flex}
+.choir svg{max-width:80px;min-width:0}
+.results{text-align:center}
+.results svg{width:130px;margin:0 auto 14px}
+.results p{margin:10px}
+.results .actions{justify-content:center}
+.results strong{font:bold 22px var(--mono)}
+.reward{margin-top:20px;line-height:1.6}
+.keepsake{display:flex;align-items:center;gap:14px;border-radius:10px;margin:16px 0;background:var(--ink);color:var(--paper);padding:14px}
+.keepsake svg{width:clamp(64px,12vw,110px);height:auto;flex:none}
+.keepsake b{color:var(--gold);font-weight:900;font-size:1.15em}
+#page .keepsake p{margin:6px 0;color:#fff1d6}
+.keepsake strong{color:var(--mint);font-size:.95em}
+/* Karaoke lane */
+#finale{background:linear-gradient(transparent 55%,#170e2cba);text-align:center;text-shadow:0 2px 4px #190c2a}
+.score,#break{position:absolute;top:var(--edge)}
+.score{left:var(--edge);display:grid;text-align:left}
+#points{font:54px/1.2 var(--heavy);color:var(--gold)}
+#break{right:var(--edge)}
+#song{position:absolute;bottom:5vh;left:15%;width:70%}
+#response{position:absolute;top:var(--edge);left:50%;transform:translateX(-50%);white-space:nowrap;
+  color:var(--gold);-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;font-size:clamp(20px,4.3vh,42px)}
+#chorus{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:1.1vw}
+#lyrics{min-width:24vw;filter:drop-shadow(0 2px 3px #130b29)}
+#words{font:900 clamp(24px,5.6vh,54px)/1.3 "Malgun Gothic",sans-serif;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;white-space:nowrap}
+#words span+span{margin-left:.31em}
+#words b{display:inline-block;min-width:1.01em;paint-order:stroke fill}
+#words b.next{color:var(--gold);transform:translateY(-3px)}
+#words b.good,#words b.perfect{color:var(--mint)}
+#words b.miss{color:var(--pink)}
+#gloss{font-size:clamp(13px,2.1vh,21px);font-weight:800;line-height:1.5;text-shadow:0 2px 2px var(--ink)}
+#chorus .left,#chorus .right{display:flex;justify-content:center;padding-bottom:4px}
+.vocalist{display:block;width:min(7vw,10vh);filter:drop-shadow(3px 5px 1px #211832cc)}
+.vocalist svg{display:block;width:100%;height:auto}
+.vocalist.singing svg:first-child,.vocalist:not(.singing) svg:last-child{display:none}
+.vocalist.singing{filter:drop-shadow(0 0 7px #ffdb67)}
+#music-bar{height:56px;border-radius:36px;background:var(--panel);border:3px solid var(--paper);position:relative;margin:12px auto;overflow:hidden}
+#target,.note{position:absolute;top:50%;transform:translate(-50%,-50%);background:var(--mint);color:var(--ink);border-radius:50%;line-height:38px;width:38px;font-size:24px;text-shadow:none}
+#target{left:22%;background:var(--hot);border:2px solid white;line-height:44px;width:48px}
+#target:before{content:'★';color:var(--gold)}
+#target.on-beat{background:var(--mint);box-shadow:0 0 0 6px #89fdd747}
+#target.on-beat:before{color:var(--ink)}
+#music-bar .note{font:900 21px/38px "Malgun Gothic",sans-serif}
+#sing{color:var(--ink);background:var(--gold);border-radius:12px;font-weight:900;padding:12px 24px;box-shadow:0 5px var(--ink)}
+body.touch-controls-active #touch-controls :is(.map,.translate){display:none}
+body.touch-controls-active #touch-controls[data-passenger] :is(.drive,.interact,.jump,.sprint,.ascend){display:none}
+body.touch-controls-active #touch-controls[data-passenger] .touch-actions{display:flex;bottom:28px;left:22px;right:auto;transform:none}
+body.touch-controls-active #touch-controls[data-passenger] .reset{margin:0}
+body.touch-controls-active #touch-controls:is([data-cue=interact]) .interact,
+body.touch-controls-active #touch-controls:is([data-cue=reset]) .reset,
+body.touch-controls-active #touch-controls:is([data-cue=drive]) .drive{
+  outline:3px solid var(--gold);outline-offset:2px
+}
+/* Match the safe rectangle used by both thumb pads. */
+body.touch-controls-active{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-user-select:none}
+body.touch-controls-active :is(.screen,#play-hud,#music-ui){
+  inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)
+}
+body.touch-controls-active #title{overflow-y:auto;align-items:safe center}
+body.touch-controls-active #title-choices button,
+body.touch-controls-active :is(#begin,#pause,#break,#paper header button,#page .places button,#page .settings button,#sing){min-height:44px;min-width:44px}
+body.touch-controls-active #paper header{padding-block:0}
+body.touch-controls-active #tabs button{min-height:40px}
+body.touch-controls-active #book{min-height:34px}
+body.touch-controls-active #cab{left:auto;bottom:auto;right:calc(var(--edge) + 52px);top:var(--edge)}
+body.touch-controls-active #cab :is(#speedometer,#now,#sound-unlock){display:none}
+body.touch-controls-active #tapes{width:44px;height:44px;padding:0;justify-content:center;border:2px solid #fff2d5ae;border-radius:50%}
+body.touch-controls-active #corner{gap:8px}
+body.touch-controls-active #minimap{margin-right:52px}
+@media(max-width:609px), (max-width:700px) and (orientation:portrait){
+  body.touch-controls-active #minimap{margin-right:0}
+  body.touch-controls-active #combo{top:176px}
+}
+@media(max-height:360px) and (orientation:landscape){
+  body.touch-controls-active .title-content{width:60vw}
+  body.touch-controls-active .brand{font-size:5.4dvh;width:11em}
+  body.touch-controls-active #title-choices{gap:10px}
+  body.touch-controls-active .byline{display:none}
+}
+body.touch-controls-active #context{bottom:225px}
+body.touch-controls-active #powers{bottom:12px;right:50%;transform:translateX(50%);white-space:nowrap;justify-items:center}
+body.touch-controls-active #powers button{padding:6px 10px;font-size:13px;min-height:42px}
+body.touch-controls-active #touch-controls .touch-actions{bottom:162px}
+body.touch-controls-active #powers-row{flex-direction:column;gap:5px}
+body.touch-controls-active #gear{position:absolute;bottom:207px}
+body.touch-controls-active #powers:has(#gear:not([hidden])) + #context{bottom:268px}
+body.touch-controls-active #notice,body.touch-controls-active #teaching{font-size:12px;padding:4px 8px}
+body.touch-controls-active #context button{padding:7px;font-size:13px;min-height:42px}
+body.touch-controls-active #powers kbd{display:none}
+body.touch-controls-active #context{width:74vw}
+@media(orientation:landscape) and (min-width:500px){
+  body.touch-controls-active #powers,body.touch-controls-active #powers-row{display:flex;flex-direction:row}
+  body.touch-controls-active #gear{position:static}
+  body.touch-controls-active #touch-controls .touch-actions{display:grid;grid-template-columns:1fr 1fr;bottom:130px;left:auto;right:12px;transform:none}
+  body.touch-controls-active #powers ~ #context{bottom:62px;width:50%}
+  body.touch-controls-active #powers:has(#gear:not([hidden])) + #context{bottom:62px}
+}
+@media(max-width:370px){
+  body.touch-controls-active #touch-controls{--stick-size:92px}
+  body.touch-controls-active #powers button{font-size:12px;padding:4px 6px}
+}
+@media (max-width:980px) {
+  #title-choices{font-size:14px;gap:13px}
+  #award{width:204px;margin-left:-102px}
+  #award b{font-size:17px}
+  #award small,#chapter{font-size:11px}
+  #show{font-size:12px}
+  #rally{padding-inline:20px;font-size:clamp(12px,1.4vw,14px)}
+  #powers button{padding:8px;font-size:13px}
+  #context{width:36vw}
+  #teaching,#notice{font-size:12px}
+  #docket{width:30vw}
+  #mission{padding:9px}
+  #details{font-size:12px}
+}
+@media(max-aspect-ratio:11/10){
+  #title{padding:0 0 5dvh;justify-content:center;align-items:end;background:linear-gradient(0deg,#160e2efa,#190e2b8f 45%,transparent 75%)}
+  .title-content{width:min(76vw,42dvh)}
+  .brand{font-size:min(7.6vw,4.2dvh)}
+  #title-menu{margin:auto}
+  #title-choices{justify-content:center}
+  .byline{display:none}
+}
+@media(max-width:609px), (max-width:700px) and (orientation:portrait){
+  #corner{gap:6px;flex-direction:column-reverse;align-items:end}
+  #minimap{width:98px}#pause{height:36px;width:36px}
+  #docket{width:57vw}#book{font-size:10px}
+  #show{width:58vw}#face{width:34px}
+  #dj{font-size:10px}
+  #award{top:220px;width:190px;margin-left:-95px}
+  #award small{display:none}
+  #combo{font-size:16px;top:165px}
+  #combo b{font-size:34px}
+  #context{width:80vw;bottom:125px}
+  #small,#teaching{font-size:11px}
+  #tapes{max-width:35vw}
+  #menu{padding:8px}
+  #paper{max-height:92dvh}
+  #paper header{font-size:11px;padding:5px 14px}
+  #tabs button{font-size:12px;padding:11px 6px;min-width:max-content}
+  .stamps,.tickets{grid-template-columns:1fr 1fr}
+  .map-layout,dl{grid-template-columns:1fr}
+  #page{font-size:14px}
+  #page .stamps button{padding:8px;font-size:14px}
+  .stamps svg{width:32px;height:32px}
+  .stamps span{font-size:12px}
+  #song{left:5%;width:90%}
+  #response,html:lang(ko) #response{font-size:19px;top:15%}
+  #chorus{display:flex;justify-content:center}
+  #chorus .left,#chorus .right{position:absolute;bottom:108%}
+  #chorus .left{left:3%}#chorus .right{right:3%}
+  .vocalist{width:12vw}
+  .score b{font-size:12px}
+}
+@media(max-height:540px){
+  #title{padding-left:3vw}
+  #load{padding:4px}
+  .title-content{width:min(44vw,82vh)}
+  .brand{font-size:min(3.5vw,6.3vh);margin-bottom:.5em}
+  .edition{font-size:.48em}
+  #title-choices{margin-top:4px}
+  #begin{padding:7px 15px;font-size:16px}
+  #title-choices button{font-size:12px}
+  #paper{max-height:94dvh}
+  #menu{padding:6px}
+  #paper header{padding:0 12px}
+  #tabs button{padding:7px}
+  #page{padding:14px}
+  #mission{padding:6px 10px}
+  #show{width:30vw;font-size:11px;padding:6px}
+  #face{width:24px}
+  #minimap{width:82px}
+  #combo{top:calc(var(--edge) + 96px);font-size:18px}
+  #combo b{font-size:31px}
+  #award{padding:7px 12px;width:214px;margin-left:-107px;top:10px}
+  #award small{display:none}
+  #song{bottom:4vh}
+  #music-bar{margin:6px 0}
+  #response,html:lang(ko) #response{font-size:20px;top:var(--edge)}
+  #words{font-size:23px}
+  #gloss{font-size:12px}
+  #chorus{display:grid}
+  #chorus .left,#chorus .right{position:static}
+  .vocalist{width:min(6vw,10vh)}
+  #sing{padding:7px}
+  body.touch-controls-active #powers button{font-size:12px;padding:5px 7px}
+}
+@media(max-width:700px) and (orientation:portrait){
+  /* A stamp can arrive mid-race. Keep both left of the map and combo
+     and let the DJ finish the line even while a stamp is displayed. */
+  #play-hud{grid-template-columns:1fr;grid-template-rows:none;grid-auto-rows:max-content;row-gap:9px}
+  #rally,#award{position:static;grid-column:1;width:57vw;margin:0}
+  #rally{transform:none;padding:6px 20px;font-size:12px}
+  #award{padding:9px 12px}
+  #show{padding:8px}
+  /* Leave room for the View button shortcuts on small controller screens.
+     Keep the final tab in reach without a sideways swipe. */
+  #tabs:has(button:nth-child(7)){flex-wrap:wrap;padding-inline:0}
+  #tabs:has(button:nth-child(7)) button{flex:1 0 25%;min-width:0}
+  body:not(.touch-controls-active) #powers-row{flex-direction:column;align-items:end}
+  body:not(.touch-controls-active) #context{bottom:calc(var(--edge) + 154px)}
+}
+@media(min-width:500px) and (max-height:540px){
+  /* At phone height the original 310px chart was clipped by the fold.
+     Leave the whole chart visible while the list of destinations scrolls. */
+  #page:has(.map-layout){padding:10px 16px}
+  #page:has(.map-layout) h2{font-size:24px}
+  #page:has(.map-layout) .kicker{float:right;line-height:2}
+  .map-layout{grid-template-columns:minmax(146px,min(40vw,calc(94dvh - 164px))) minmax(0,1fr);gap:16px;margin-top:6px;font-size:14px}
+  #bigmap{position:sticky;top:0;align-self:start}
+  .map-layout .places{margin:10px 0;gap:7px}
+}
+@media(min-width:500px) and (max-width:739px) and (orientation:landscape){
+  #chapter{font-size:10px;letter-spacing:.01em}
+  #objective{font-size:14px}
+  #mission{padding:4px 6px}
+  #details{font-size:11px}
+  #book{font-size:10px}
+  #show{line-height:1.28}
+  #combo{font-size:15px}
+  #combo b{font-size:27px}
+  #context button,#powers button{padding:5px 7px;font-size:12px}
+  #powers kbd{font-size:12px}
+  #teaching,#notice{font-size:11px;padding:4px 7px;margin:3px auto}
+  body:not(.touch-controls-active) #powers-row{flex-direction:column;align-items:end}
+  body.touch-controls-active #touch-controls{--stick-size:96px}
+  body.touch-controls-active #touch-controls .touch-actions{bottom:116px}
+  body.touch-controls-active :is(#powers,#powers-row,#gear){gap:4px}
+  body.touch-controls-active #powers button{padding-inline:4px}
+  body.touch-controls-active #play-hud{row-gap:4px}
+  body.touch-controls-active #book{padding-block:4px;min-height:31px}
+}
+/* Keep the road visible between the race clock and the split gate. The
+   singer's line is already in the radio panel and recorded in the journal. */
+#play-hud:has(#rally:not([hidden])) #award{transform:none;padding:8px 14px;outline-offset:-5px}
+#play-hud:has(#rally:not([hidden])) #award :is(small,span){display:none}
+#play-hud:has(#rally:not([hidden])) #award b{font-size:14px;line-height:1.1}
+@media(min-width:610px){
+  #play-hud:has(#rally:not([hidden])) #award{top:calc(var(--edge) + 90px)}
+}
+.reduced *{animation:none!important;transition:none!important}
+
+@media(min-width:500px) and (max-width:609px) and (orientation:landscape){
+  body.touch-controls-active #corner{flex-direction:row;align-items:start}
+  body.touch-controls-active #minimap{width:64px;margin-right:52px}
+  body.touch-controls-active :is(#docket,#show){width:34vw}
+  body.touch-controls-active #touch-controls{--stick-size:86px}
+  body.touch-controls-active #touch-controls .touch-actions{bottom:104px}
+  body.touch-controls-active #tabs button{min-width:0;padding-inline:3px}
+  body.touch-controls-active #powers button{font-size:11px;padding-inline:3px}
+  body.touch-controls-active #context{max-width:44%}
+  body.touch-controls-active #combo{top:82px;font-size:12px}
+  body.touch-controls-active #combo b{font-size:20px}
+}
+@media(orientation:portrait){
+  body.touch-controls-active #title{align-items:safe end}
+  body.touch-controls-active #touch-controls .touch-actions{bottom:154px}
+  body.touch-controls-active #gear{bottom:196px}
+  body.touch-controls-active #powers:has(#gear:not([hidden])) + #context{bottom:256px}
+}
+@media(max-width:370px) and (orientation:portrait){
+  body.touch-controls-active #mission{padding:5px}
+  body.touch-controls-active #objective{font-size:14px}
+  body.touch-controls-active #show{font-size:11px;padding:5px}
+  body.touch-controls-active #face{width:24px}
+  body.touch-controls-active #title-choices{column-gap:10px;row-gap:0}
+  body.touch-controls-active #title-choices button{font-size:12px}
+}

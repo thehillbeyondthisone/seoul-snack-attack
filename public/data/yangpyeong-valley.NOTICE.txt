@@ -1,0 +1,24 @@
+Yangpyeong river and hill circuit data
+
+OpenStreetMap-derived road records and adapted road geometry:
+Copyright OpenStreetMap contributors, available under ODbL 1.0.
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+The derived road database is supplied in yangpyeong-valley.json under its
+roads, routes and valley keys. Original source ids and source URL/digest are retained.
+
+Terrain and adapted elevation profiles:
+produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and
+© Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS
+by the European Union and ESA; all rights reserved
+https://registry.opendata.aws/copernicus-dem/
+https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM
+
+Source tile: Copernicus_DSM_COG_10_N37_00_E127_00_DEM, AWS 2021 release.
+Terrain samples are cropped; the original strip uses rounded samples and the
+extended valley preserves source float values. The playable road profile has
+vertical smoothing and a 6% grade bound; widths and heights are game-study
+adaptations, not surveyed road geometry. Source URLs and SHA-256 digests
+are supplied in the sources key of yangpyeong-valley.json.
+
+Valley circuit adaptation: the original OSM riverside subset is joined to an authored west-bank hill return. Hill alignment, grade profile, local terrain benches, tree placements and shop districts are game adaptations, not surveyed real-world infrastructure. Extended DSM coverage uses the same source tile and digest; see yangpyeong-valley.json and GEODATA-DRIVING-STUDY.md.

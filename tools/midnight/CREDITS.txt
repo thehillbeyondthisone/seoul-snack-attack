@@ -1,0 +1,39 @@
+SEOUL SNACK ATTACK   /   MIDNIGHT DELIVERY
+Private offline play build
+
+MAP
+Adapted for play from © OpenStreetMap contributors and © Overture Maps
+Foundation. Their source-derived records are available under ODbL 1.0.
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+
+The building sources credit Qian Shi et al. under CC BY 4.0.
+https://doi.org/10.5281/zenodo.8174931
+https://creativecommons.org/licenses/by/4.0/
+
+Contains modified Copernicus WorldDEM-30 information © DLR e.V. 2010-2014
+and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by
+the European Union and ESA. All rights reserved.
+
+See mokpo-study.NOTICE.txt for the source history and terms. The game's
+adapted database is included in mokpo-study.json. The roads, heights, shops,
+signs, and game events are fictionalized. No KTO photos are bundled.
+
+MODELS
+Truck exterior adapted from “Sushi Truck” by Quaternius, CC0 1.0.
+https://poly.pizza/m/OgrROxABGT
+https://creativecommons.org/publicdomain/zero/1.0/
+
+The pocha interior, dashboard hippo, shops, food models, kimchi onggi,
+delivery equipment, bowling kit, crate, Bori the courier, Gimbap on Tour,
+the roadside band, folk tiger, magpie, bungeoppang school, Salt Sauna,
+towel-wearing baked eggs, Last Octobus and two animated shop hosts were
+made for this game. The hippo used an owner reference. The cassette
+model is from the owner's collection.
+Its use in this project was confirmed by the owner on 2026-08-25.
+
+PRIVATE USE
+This build has no public release clearance. The project records do not
+establish distribution rights for the soundtrack. Keep this build private
+pending confirmation for all recordings and compositions, review of the
+cassette source terms, reference artwork and the geodata notices.

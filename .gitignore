@@ -46,6 +46,7 @@ __pycache__/
 
 # Agent / machine-local config (absolute paths, not source)
 .codex/
+.claude/settings.local.json
 
 # Nested leftover folder; this repo *is* the project
 /seoul-snack-attack/

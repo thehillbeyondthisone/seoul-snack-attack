@@ -45,6 +45,7 @@ const REVIEW = {
   'service-workshop':{nodes:['Street asphalt','Street iron','Street stone'],collision:['Street','Pavement']},
 };
 
+export const REVIEW_COMPONENTS = REVIEW;
 export function assemblyPath(){
   const p=[],r=ASSEMBLY.bendRadius;
   for(let x=-100;x<100;x+=5)p.push([x,0]);
@@ -59,7 +60,7 @@ export function ribbon(path,inner,outer,y){
   for(let i=0;i<path.length;i++){
     const a=path[(i+path.length-1)%path.length],b=path[(i+1)%path.length],p=path[i];
     const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz),nx=-dz/len,nz=dx/len;
-    for(const d of [inner,outer]){const x=p[0]+nx*d,z=p[1]+nz*d;v.push(x,y,z);uv.push(x/3,z/3);}
+    for(const edge of [inner,outer]){const d=typeof edge==='function'?edge(p):edge,x=p[0]+nx*d,z=p[1]+nz*d;v.push(x,y+(p[2]||0),z);uv.push(x/3,z/3);}
     const j=(i+1)%path.length;ix.push(i*2,i*2+1,j*2,j*2,i*2+1,j*2+1);
   }
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();return g;

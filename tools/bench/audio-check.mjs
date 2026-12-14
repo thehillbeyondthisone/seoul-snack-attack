@@ -90,6 +90,41 @@ assert.equal(SOUNDTRACK.find((t) => t.file === 'dive.mp3').unlockEvent, 'dive');
 for (const t of [...SOUNDTRACK, { file: 'dive.mp3' }]) assert.ok(existsSync(new URL(`../../public/audio/music/${t.file}`, import.meta.url)), t.file);
 assert.equal(soundtrackTracks('/play/')[0].url, '/play/audio/music/budae-sizzle-hot.mp3');
 
+// Free-roaming music previews must not alter the regular game's tape choice,
+// playlist fingerprint, mixer preference or delivery/discovery saves.
+values.clear();
+values.set('snack-attack-save-v3', '{"deliveries":8,"unlockedTapes":["dive.mp3"]}');
+values.set('snack-attack-music', '.42');
+const mainMusic = new Soundtrack(soundtrackTracks(), { deliveries: 16 });
+mainMusic.pause();
+await mainMusic.setTrack(2);
+const mainPreferences = new Map(values);
+assert.equal(values.get('snack-attack-track'), '2', 'default storage keeps the existing main-game track key');
+const previewOptions = {
+  storagePrefix: 'snack-attack-mokpo',
+  unlockedTapes: SOUNDTRACK.map(track => track.file),
+};
+const preview = new Soundtrack(soundtrackTracks(), previewOptions);
+preview.pause();
+assert.equal(preview.deliveries, 0, 'free-roaming tapes do not require delivery progress');
+assert.equal(preview.index, 0, 'Mokpo starts independently of the main-game selection');
+assert.equal(preview.tracks.filter((_, i) => !preview.isLocked(i)).length, 12, 'all twelve preview tapes are playable');
+for (let i = 0; i < preview.tracks.length; i++) {
+  assert.equal(await preview.setTrack(i), true, `preview selection permits ${preview.tracks[i].title}`);
+  assert.equal(preview.index, i);
+}
+preview.setVolume(.31);
+assert.equal(values.get('snack-attack-mokpo-track'), '11');
+assert.equal(values.get('snack-attack-mokpo-music'), '0.31');
+assert.deepEqual(new Map([...values].filter(([key]) => !key.startsWith('snack-attack-mokpo-'))), mainPreferences,
+  'preview construction, all tape selections and volume leave the main game untouched');
+const previewReload = new Soundtrack(soundtrackTracks(), previewOptions);
+assert.equal(previewReload.index, 11, 'Mokpo restores its own selected tape');
+const mainReload = new Soundtrack(soundtrackTracks(), { deliveries: 16 });
+assert.equal(mainReload.index, 2, 'the main game retains its own selected tape after Mokpo');
+assert.equal(mainReload.isLocked(11), true, 'preview access does not award the main-game Dive discovery');
+console.log('PASS  independent Mokpo tape storage and all twelve free-roaming preview tapes');
+
 values.clear();
 const st = new Soundtrack(soundtrackTracks(), { diveTrack: diveTrack() });
 st.pause();

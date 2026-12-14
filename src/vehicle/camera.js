@@ -136,7 +136,7 @@ export class ChaseCamera {
     // player orbits sideways/frontward so the vehicle remains the focal point.
     const rearView = Math.max(0, Math.cos(this.orbitYaw));
     this._lookTarget.copy(phys.position)
-      .addScaledVector(phys.velocity, 0.32 * rearView)
+      .addScaledVector(phys.velocity, (phys.params.cameraLookAhead ?? 0.32) * rearView)
       .addScaledVector(UP, lookUp);
 
     if (!this._initialized) {

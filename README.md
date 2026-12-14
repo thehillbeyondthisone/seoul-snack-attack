@@ -1,5 +1,16 @@
 # 서울 스낵 어택 — Seoul Snack Attack
 
+**Midnight Delivery · 심야 배달** is the standalone Mokpo night shift. Run
+[Play Midnight.cmd](Play%20Midnight.cmd) on Windows, or open
+[midnight.html](http://localhost:5273/midnight.html) on the local development
+server. Choose English or 한국어 on the title screen. DJ Dal, the moon, has
+ordered tteokbokki and a live concert. You have one little truck and a
+neighborhood full of singing food.
+
+[Player guide](MIDNIGHT-DELIVERY.md) · [Private offline build and credits](MIDNIGHT-RELEASE.md)
+
+## Original city game
+
 A third-person late-night street-snack delivery driving game set in a rainy, neon-lit Seoul district. Crazy Taxi–style timed orders with semi-realistic driving physics, built with Three.js. You are running 야식 (late-night snacks) across the city — tteokbokki, hotteok, eomuk, gimbap, chimaek, bingsu, gilgeori toast and pocha plates — before they go cold, spill, or melt.
 
 **Play live:** [https://thehillbeyondthisone.github.io/seoul-snack-attack/](https://thehillbeyondthisone.github.io/seoul-snack-attack/)
@@ -34,7 +45,7 @@ The [coherence pass](tools/blender/COHERENCE-PASS.md) aligns the newer facades
 with the accepted Pocha kit and addresses startup shader stalls.
 
 **Test street assembly:** choose **Snack Street · assembly** in the review, or
-press backtick and choose **야식 투어 → 스낵 스트리트 운전**, or play
+press backtick and choose **Locations → Studio & review → Three-shop delivery review**, or play
 `?world=pilot&building=street-assembly&intro=off&props=off`. Twelve buildings—
 two of each of six types—share a 12 m road and 2.4 m pavements, with broad return bends for
 full-speed testing. Patchwork Pocha, Moon Hotteok and Cloud Dumpling House now
@@ -52,43 +63,168 @@ npm run preview    # serve the production build locally
 
 ### Windows Quick Start
 
-Double-click [Quick Start.cmd](Quick%20Start.cmd) and choose the current rebuild
-(`?world=expanse2`), the previous Expanse, the classic procedural circuit, or
-**[4] Stunt Delivery Prototype**. It defaults to the current game after 15 seconds.
+**Mokpo neighborhood:** open **Mokpo.cmd**, visit `/mokpo-study.html`, or choose
+**Locations → Studio & review → Mokpo neighborhood**. Drive two mapped approaches
+around a small hill neighborhood, then try the session-only Pocha → Hotteok job.
+**Relaxed delivery** has no deadline and preserves your position. **Timed run**
+starts its 240 s clock at collection; **Continue relaxed** keeps the food and
+destination. F/B exits/enters; E/X collects/delivers at the door; C switches cockpit.
+On foot, water the harbor shop's two pots with E/X, toss the side-apron crate
+onto the gold target with H / D-pad down, or walk the cream trail at Upper
+Hotteok to find the harbor view. All three work while carrying an order; movement
+interrupts watering, and progress lasts for the session. Escape or **Pause**
+freezes play. On-screen Use and Grab/Throw buttons provide the same actions.
+**P** or the cassette button opens the existing tape deck. All 12 soundtrack
+tapes are available in Mokpo; choosing music pauses play while the song keeps
+going. Close with P, Escape or Eject. Mokpo remembers its own selected tape.
+[Source verification, adaptations and checks](MOKPO-PLAYABLE.md).
+[All mechanics and where to test them](MECHANICS-TESTING.md).
 
-Everything else is in-game — **Escape** (or F3) opens **설정 · Settings**, and
-the **튜닝 메뉴 · Tuning menu** inside it has a **도시 · World** switcher and all
-the graphics/weather/vehicle controls — or via the terminal: `npm run quickstart -- --launch=<name>`, where `<name>` is
-`expanse-review`, `expanse-mobile`, `plan`, `expanse2`, `stunt`, or `cockpit` (boots the
-rebuild straight into the pocha's first-person cab; `C` toggles it in any mode).
-It closes only processes listening on port 5273, installs dependencies when
-needed, then starts the game on all local network interfaces and opens it.
-Use `http://<this-computer-LAN-IP>:5273/` from another device on the same LAN.
+**Keep-level food test:** in Mokpo, choose **Keep-level delivery**, or open
+`/mokpo-study.html?delivery=level` for the job already selected. Collect the
+**Open Soondae Tasting Tray** at Patchwork Pocha and bring it to Upper Hotteok.
+The condition meter reacts to extra truck lean and jumps. Supported road grades
+are allowed; there is no deadline or idle decay, and exploring on foot is safe.
+Damage stays for the attempt, but even a tumbled tray can still be delivered.
+Compare smooth bends with sharp steering or a rough shoulder crossing.
+
+**Courier gear prototypes:** choose **Try courier gear** in Mokpo, or open
+`/mokpo-study.html?gear=playground`. **1 / 2 / 3** select spring tray, umbrella
+or tow reel; **I / D-pad right** cycles on foot. **J / LT** places a tray,
+holds an airborne umbrella open, or attaches/reels the nearby crate. Walk onto
+the tray, switch to the umbrella and glide. Bring an attached line to the rear
+truck hitch and tap J/LT again to clip it before driving. **L / LB** recalls a
+clear tray or releases a line. Deployed toys remain when switching; gear works
+during deliveries and all three are immediately available for this session.
+[Controls, previews and checks](COURIER-GEAR.md).
+
+**Harbor route playground:** choose **Locations → Studio & review → Harbor
+route playground**, or open
+`?world=harbor&harbor=routes&gameplay=stunt&intro=off&time=day&rain=off`.
+The first Naru Harbor layout connects a wide coast loop, Terrace climb and
+Market cut to three snack shops and two physical play courts. E/X accepts,
+collects and delivers; F/B leaves or enters the truck. **How to play & restart →
+Clock out: toy courts** opens untimed on-foot play. This is a layout prototype;
+[locale direction and review goals](HARBOR-LOCALE.md). Plain `world=harbor`
+keeps the original oval comparison.
+
+**Harbor crate bowling:** choose **Studio & review → Harbor Crate Club**, or
+clock out at the harbor and walk to the quay service court. Grab a wooden crate
+with **H / D-pad down**, face the six teal fish crates from behind the cyan
+line, and press again to throw. Two throws per rack; **E / X at the gold-button
+stand** reracks. Scores and the best result last for the session. Bowling is
+available between deliveries; [rules and previews](HARBOR-BOWLING.md).
+
+**Workshop loading jump:** in Harbor route playground, turn into the lower
+workshop's gold **JUMP / AIR MAIL** approach and head east at **35–45 km/h**.
+The low loading ramp leads to a gold landing box. Cream **COAST** arrows keep
+you on the full-width road around it. A clean landing can earn the existing
+optional stunt style bonus during a delivery. [Preview and checks](HARBOR-LOADING-RAMP.md).
+
+**Cat’s Cut courtyard:** follow the fish tiles beside upper Cloud Dumpling to
+find a pedestrian garden with a tiny Daldal Toast window, lanterns and a resident
+cat. The narrow gates keep trucks out. Walk or sprint through in either direction;
+between jobs, **E / X beside Chairman Mackerel** says hello. Choose **Studio &
+review → Cat’s Cut courtyard** for a nearby on-foot start. [Previews and checks](HARBOR-COURTYARD.md).
+
+**Real-geography driving study:** double-click [River Market.cmd](River%20Market.cmd)
+to start/reuse the local server and open the valley. Keep its window open
+while playing. With the dev server already running, open
+[`/geodata-study.html`](geodata-study.html) for a **7.23 km river and hill circuit**
+on imported OSM/Copernicus terrain. Select **Drive circuit**; WASD/arrows
+drive, Space handbrakes, R resets, C toggles cockpit and V changes chase height.
+**Start delivery** plays a session-only River Market → Hill Village job:
+F/B exits or enters the truck, E/X collects or delivers at the marked shop door.
+The eight-minute timer starts on collection; follow the cyan road on the map.
+**Visit physics area** starts beside ten knockable cones and two bins in the
+River Market court. **Reset cones & bins** restores them when the truck and
+courier are clear, in free drive. The through road and pickup access stay
+clear of placed targets. [Physics area and checks](RIVER-MARKET-PHYSICS.md).
+**Try terrace jump** opens **Terrace Air**, a separate 128 × 16 m uphill course
+with mapped-road access, landing/braking space, a stopped turning bay and a
+return track. Aim for 35–45 km/h, land, then stop on the straight. **Retry run**
+keeps the session best. [Course, source grading and tests](RIVER-MARKET-TERRACE.md).
+Further scenery waits on ordinary-player fun and repeatability.
+**Road & handling controls** compares the new **Rural truck · FC5 inspired**
+tune with **Previous setup** and switches dry/wet grip.
+**Surface detail** toggles asphalt, gravel and grass texture/normal detail
+for a live comparison of ground-speed cues. The controls also open an authored
+**Suspension course**. **Start in hills** starts on the broad hill return;
+**Visit River Market / Hill Village / Orchard Court** starts in each of three
+shop courts. Nine existing authored buildings sit back from the 14 m through
+road. A small route map tracks the truck. **Reverse circuit** reverses the lap;
+**Original riverside strip** preserves the initial 3.67 km comparison.
+Switching handling stops and resets the truck nearby. The hill return and shop
+placements are authored adaptations on real terrain, rather than surveyed roads.
+Use Chrome for driving review if the in-app preview is throttled.
+[Sources, handling measurements and validation](GEODATA-DRIVING-STUDY.md).
+Player driving acceptance is pending.
+
+Double-click [Quick Start.cmd](Quick%20Start.cmd) (or [quickstart.bat](quickstart.bat),
+which opens the same menu). **Choose 1, Snack Street + Overdub.** It starts
+automatically after ten seconds if you make no selection.
+
+| Choice | Where you start | What it is for |
+| --- | --- | --- |
+| **1 — Snack Street + Overdub** | Pocha truck on the two-block street at dusk | Current work: deliveries, drift wake, ramp, props and the music powerup |
+| **2 — Seoul City** | Full Expanse rebuild | Regular deliveries and city exploration |
+| **3 — The Drain / Abyss** | The jump into the underwater route at night | Underwater exploration |
+
+Press **backtick (`)** for the same three choices under **Locations**. The
+collapsed **Studio & review** section holds the three-shop loop, deterministic
+Overdub visual review, building studio and colour bible. **Escape → Settings →
+Tuning menu** opens the same menu. **C** toggles cockpit view within a location.
+
+`npm run quickstart` also defaults to Snack Street. Explicit profiles remain
+available with `npm run quickstart -- --launch=<name>`: `stunt`, `overdub`,
+`expanse`, `drain`, `overdub-review`, `expanse-review`, `expanse-mobile`, `plan`,
+`cockpit`, `classic`, and `expanse-legacy`. Older world URLs still work.
+
+Quick Start reuses a responding game server, installs dependencies when needed,
+and otherwise starts Vite on port 5273. Keep its server window open while playing.
+Use its printed LAN URL, including the query string, on another device. The bare
+site URL still opens the full city; the local launcher explicitly selects Snack Street.
 
 ### Optional Overdub cassette (stunt prototype)
 
-Open `?world=pilot&building=stunt-block&gameplay=stunt&intro=off` on the local
-server, start the first delivery, then press **K** or controller **Menu** (or the
+Choose Quick Start **[1]**, or open
+`?world=pilot&building=stunt-block&gameplay=stunt&intro=off&time=dusk` on the local
+server. Press **K** or controller **Menu** (or the
 prototype panel button). Overdub spends one session-only charge for 30 seconds.
 Each newly earned drift, landing, or courier style award during that window
 gets a matching bonus at delivery; a completed delivery refills the charge.
 The **VISUALS** button cycles **Full / Gentle / Off**. Full lazily runs one
 MilkDrop preset through Butterchurn using the cassette mix. Its visual flows
-over the stunt road as one continuous, non-colliding layer beneath the route
-paint. Gentle keeps the landing ripple; Off hides the visuals while keeping
+over the stunt road above a restrained moving colour bed, both in one continuous,
+non-colliding layer beneath the route paint. Slide the truck sideways in Full
+mode to paint curling violet/pink ink ribbons from the rear tires, with moving
+pearl highlights and torn-foil sparks. The wake follows actual ground contact,
+widens with sideways slip, responds to bass, and dissolves behind you. Sideways
+slip also bends the nearby road image. The stunt chase camera gives the rear
+tires and their wake more room; V / D-pad up still cycles its three angles.
+Full also unfurls a slow violet/pearl ribbon above the roofs, sampling the same
+visualizer image as the road. It fades in over two seconds and out over the last
+three, freezes during pause, and disappears in Gentle/Off or during Dive.
+Gentle keeps the landing ripple; Off hides the visuals while keeping
 the same gameplay reward.
 The regular game, save data and existing cassette selections are unchanged.
-For a reproducible visual check, add `&overdub=review` to spawn by the ramp
-and show the source canvas in the prototype panel. See
+For a reproducible visual check, add `&overdub=review` to spawn by the ramp,
+or choose **Locations → Studio & review → Overdub visual review**. Expand
+**Visual review controls** to run a scripted drift, look east/west, or freeze
+the scene. **Record drift + music** offers a downloadable WebM of the game
+canvas and cassette mix. The fixture freezes during the slide; **Freeze / resume**
+returns control, and **Restart street** restores the starting state. The source
+image has its own disclosure. These tools are only loaded on the review route.
+See
 [the Overdub plan](REACTIVE-CITY-POWERUP-PLAN.md) for the intended larger pass.
 
 ### Stunt Delivery Prototype
 
-Launch with Quick Start **[4]**, the Night Tour's **Stunt Delivery Prototype**
+Launch with Quick Start **[1]**, Locations' **Snack Street + Overdub**
 entry, or `?world=pilot&building=stunt-block&gameplay=stunt&intro=off` on the local dev server. This
 isolated two-block Blender test street starts in the pocha truck with its own handling,
 save, and tuning settings. The regular game remains available from the small
-prototype panel's **Regular game** link.
+street panel's **How to play & restart → Seoul City** link.
 
 Accept the fixed Patchwork Pocha order with **E** (Xbox **X**), drive to the shop, exit
 with **F** (**B**), and collect on foot within two metres. Drive to Cloud Dumpling in the second block,
@@ -98,7 +234,7 @@ when the nearby prompt says **Collect order** or **Deliver order**. Being in the
 walking up to the tall beacon alone does not complete the interaction.
 
 The result shows base pay, time tip, and three possible style bonuses; choose **Repeat delivery**
-or **Free play**. The panel's **Restart prototype** button restores the starting
+or **Free play**. The panel's **How to play & restart → Restart street** button restores the starting
 truck, courier, props, and order without reloading the city.
 
 On foot, **Shift/RB** sprints, **Space/A** jumps or recovers from a tumble,
@@ -112,6 +248,20 @@ the ramp and two knockable objects; the **gold/left lane** stays clear. The pane
 tracks controlled drift, ramp landing, and courier recovery as they earn style
 pay. Press **F/B while moving** to bail out in this prototype, then **Space/A**
 to recover. The gap has six knockable objects in total. [Ramp preview](tools/blender/previews/stunt-plaza-ramp.png).
+
+### On-foot courier playground
+
+Open **Locations → Studio & review → On-foot courier playground**, or use
+`?world=pilot&building=stunt-block&gameplay=stunt&foot=playground&intro=off&time=dusk`.
+You start on foot beside six movable props with three optional discoveries:
+shove a prop out of the way, throw one into the cyan ring, and dive into a prop
+before recovering. **G / RT** shoves; **H / D-pad down** grabs or throws;
+**Q / LT** dives; **Space / A** recovers. The guide collapses in compact views.
+
+This experiment has no delivery timer. Mischief points last only until
+**Reset playground**, which also restores the courier, truck, and props.
+**Deliveries** returns to the normal stunt route. See
+[the on-foot direction](ON-FOOT-PLAYGROUND.md) for what this toy is testing.
 
 The live `?world=expanse` mode is currently the last validated 25-node/35-edge,
 1,000 × 720 m playable city. A trial that directly substituted the separate
@@ -272,7 +422,7 @@ Both developer rows persist per browser under `snack-attack-settings-v1`.
 Opened directly with backtick, or from Settings > 개발자 도구 > 튜닝 메뉴.
 Backtick closes it again; Escape also backs out of it.
 
-- **야식 투어 (Night tour)** — one-click travel to the driveable or orbit-camera test street, building kit, current Seoul, hippo cockpit, Drain jump, Abyss, prop gallery and colour bible. Navigation actions use the bible's cyan accent and clear stale review flags.
+- **장소 (Locations)** — Snack Street + Overdub (recommended), Seoul City, and The Drain / Abyss. **Studio & review** is collapsed beneath them for the three-shop loop, Overdub review, building studio and colour bible. Navigation uses cyan and clears stale route flags.
 - **게임 (Game)** — offer order now, complete current order, +₩100,000, reset save, freeze timers
 - **날씨 (Weather)** — condition preset, continuous rain density, wind X/Z; **노면** sub-folder for road wetness (lock it independently of the rain to shoot a wet street under a clear sky), dry rate, wet-grip toggle and a live wetness readout; **안개** sub-folder for fog density, wet-boost and colour
 - **차량 (Vehicle)** — physics tuning (mass, engine, brakes, grip dry/wet, suspension, steering, downforce), teleport to pickup/dropoff, reset to spawn

@@ -1,0 +1,67 @@
+#menu.signs{padding:0;background:none;backdrop-filter:none}
+#menu.signs #paper{width:100%;height:100%;max-height:none;box-shadow:none;border:none;border-radius:0;background:none}
+#menu.signs :is(header,#tabs){display:none}
+#menu.signs #page{flex:1;display:grid;grid-template-columns:1fr min(38vw,510px);gap:2vw;
+  padding:0 4vw 0 1vw;align-items:center;overflow:hidden}
+.sign-spin{display:grid;height:100%;min-height:0;grid-template-rows:auto 1fr auto;justify-items:center;
+  color:var(--paper);padding:4.5vh 0;gap:1vh}
+.sign-drag{cursor:grab;touch-action:none;width:100%;min-height:0}
+.sign-drag:active{cursor:grabbing}
+.sign-logo{display:flex;align-items:center;font-size:clamp(20px,min(3.5vw,5.6vh),60px);
+  transform:rotate(-4deg) skew(-6deg);gap:.34em;line-height:1}
+.sign-logo b{font-weight:1000;background:var(--hot);padding:.19em .5em .28em;
+  font-size:.68em;border:3px solid var(--ink);box-shadow:0 .14em var(--ink)}
+.sign-logo span{font-family:var(--heavy);letter-spacing:.01em;
+  -webkit-text-stroke:.105em var(--ink);paint-order:stroke fill;
+  text-shadow:.02em .1em var(--ink),.02em .16em var(--hot)}
+html:lang(ko) .sign-logo span{font-family:"Malgun Gothic",sans-serif;font-weight:1000;font-size:.84em}
+.sign-spin p{background:#160e259c;padding:.5em .95em;border-radius:5px;font-size:clamp(12px,1.2vw,18px)}
+.sign-sheet{position:relative;background:var(--paper);border:4px solid var(--ink);box-shadow:0 9px var(--ink);
+  font-size:clamp(13px,min(1.5vw,2.7vh),24px);max-height:93dvh;overflow:auto;border-radius:15px;padding:1.15em}
+.sign-sheet:before{content:'';position:absolute;inset:0 0 auto;background:repeating-linear-gradient(125deg,var(--hot) 0 14px,var(--paper) 14px 23px,#168781 23px 37px,var(--paper) 37px 46px);
+  height:.44em}
+.sign-title{display:flex;align-items:center;justify-content:space-between;gap:.5em}
+.sign-title b{font-weight:1000;font-size:1.22em}
+.sign-title span{background:var(--ink);font:900 .91em var(--mono);border-radius:3px;letter-spacing:.05em;color:var(--paper);padding:.24em .6em}
+.sign-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.68em;margin:1em 0}
+#page .sign-grid button[data-paint]:enabled{border:2px solid var(--ink);position:relative;padding:.16em;
+  background:linear-gradient(142deg,var(--body) 57%,var(--skirt) 57% 77%,var(--roof) 77%);
+  box-shadow:0 .15em var(--ink);overflow:visible;font-size:1em}
+#page .sign-grid button:is(:hover,:focus-visible){outline:3px solid #008c99;outline-offset:2px}
+#page .sign-grid button[data-paint][aria-pressed=true]{box-shadow:0 0 0 3px var(--paper),0 0 0 6px #c52849;outline:none;transform:rotate(-4deg)}
+#page .sign-grid button[aria-pressed=true]:focus-visible{box-shadow:0 0 0 3px var(--paper),0 0 0 6px #008c99}
+.sign-grid button>svg{display:block;width:100%;height:min(8.4vh,6.8vw,100px);filter:drop-shadow(1px 2px 0 #24152c5e)}
+.sign-grid :is(i,strong){position:absolute;bottom:-.22em;right:-.19em;
+  display:grid;place-items:center;width:1.42em;height:1.42em;border-radius:50%;background:var(--ink);color:var(--paper)}
+.sign-grid i svg{width:.65em}
+.sign-grid strong{background:var(--mint);color:var(--ink);border:2px solid var(--ink)}
+.sign-quote{border-top:2px dashed #9a6157;padding:.84em 0 .45em}
+.sign-quote span{display:block;color:#b02b38;font-weight:1000;letter-spacing:.09em;font-size:.85em}
+#page .sign-quote h2{font-size:clamp(22px,min(3.45vw,5.9vh),46px);line-height:1.15;margin:.08em 0;
+  overflow-wrap:anywhere;letter-spacing:0}
+.sign-quote p{font-size:.84em;min-height:2.8em;text-wrap:balance;word-break:keep-all}
+.sign-actions{display:flex;gap:.5em}
+#page .sign-actions button{font-size:.96em;padding:.57em .87em}
+.sign-actions .primary{flex:1}
+@media(max-aspect-ratio:1/1) {
+  #menu.signs #page{grid-template-columns:auto;grid-template-rows:1fr auto;padding:0 5vw 2.8dvh;gap:.5dvh}
+  .sign-spin{padding:2vh 0 1vh;gap:0}
+  .sign-logo{font-size:6.35vw}
+  .sign-sheet{width:min(100%,520px);justify-self:center;padding:1em;font-size:clamp(13px,2dvh,19px);max-height:54dvh}
+  .sign-grid button>svg{height:min(13vw,6.2dvh)}
+  .sign-quote{padding:.53em 0}
+  .sign-quote p{min-height:1.45em}
+  .sign-grid{gap:.72em;margin:.79em 0}
+  #page .sign-quote h2{font-size:1.68em}
+}
+@media(max-height:520px) and (min-aspect-ratio:1/1){
+  #menu.signs #page{grid-template-columns:1fr 42vw;padding-right:2.25vw}
+  .sign-sheet{padding:.85em}
+  .sign-grid{margin:.76em 0}
+  .sign-grid button>svg{height:10vh}
+  .sign-quote{padding:.45em 0}
+  .sign-quote p{min-height:1.45em}
+  .sign-quote span{float:right;letter-spacing:0;margin:.49em 0 0 .5em}
+  #page .sign-quote h2{font-size:1.5em}
+  .sign-spin{padding:4vh 0}
+}

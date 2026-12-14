@@ -1,0 +1,30 @@
+{
+  "id": "harbor-bowling-kit",
+  "source": "Original geometry authored in live Blender through MCP only",
+  "templates": {
+    "bowling_crate": {
+      "size": [
+        0.6249999701976776,
+        0.36000001430511475,
+        0.42500001192092896
+      ],
+      "floor": 0.0
+    },
+    "bowling_pin": {
+      "size": [
+        0.4399999976158142,
+        0.800000011920929,
+        0.31849999725818634
+      ],
+      "floor": 0.0
+    },
+    "bowling_sign": {
+      "size": [
+        1.4000000357627869,
+        1.4827834330499172,
+        0.6691256165504456
+      ],
+      "floor": -0.002783294767141342
+    }
+  }
+}

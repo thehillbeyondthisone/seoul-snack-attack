@@ -1,0 +1,33 @@
+{
+  "id": "courier-gear-kit",
+  "source": "Original metre-scale geometry authored in Blender via MCP",
+  "templates": {
+    "tray": {
+      "node": "gear_spring_tray",
+      "size": [
+        1.610610842704773,
+        0.21000000834465027,
+        1.0
+      ],
+      "preview": "spring-serving-tray"
+    },
+    "umbrella": {
+      "node": "gear_festival_umbrella",
+      "size": [
+        1.9179999828338623,
+        1.4889999330043793,
+        1.9179999828338623
+      ],
+      "preview": "festival-umbrella"
+    },
+    "tow": {
+      "node": "gear_harbor_tow_reel",
+      "size": [
+        0.5250000208616257,
+        0.39000001549720764,
+        0.5514738857746124
+      ],
+      "preview": "harbor-tow-reel"
+    }
+  }
+}

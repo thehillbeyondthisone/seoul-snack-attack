@@ -1,6 +1,6 @@
 # Overdub — the city becomes the visualizer
 
-Design and implementation notes · 2026-09-28. The optional stunt powerup is
+Design and implementation notes · 2026-09-29. The optional stunt powerup is
 implemented on `codex/overdub`; wider art direction and performance acceptance
 remain open. Player review replaced the isolated puddle circles with a single
 continuous road treatment.
@@ -68,8 +68,9 @@ moving pattern lingers in the road before returning to the normal material.
 The powerup meter gives the exact expiry; visual fading never obscures it.
 
 These are the eventual layers. The first playable demonstration contains only
-**the whole road, one window group and the landing ripple**. Sky ribbons, drift wakes
-and character echoes follow only if that small scene feels good to drive.
+**the whole road, one window group and the landing ripple**. The drift wake and
+skyline ribbon have since been added at the user's request. Character echoes
+remain a later layer, after reviewing the combined driving experience.
 
 ## 3. A powerup with a simple benefit
 
@@ -169,10 +170,13 @@ that reaches zero at expiry; restoring a captured lighting snapshot would erase
 legitimate day/weather changes made during the effect. Use a separate sky ribbon
 later, without rebuilding the scene's PMREM environment every visualizer frame.
 
-Roads, ramps, collision meshes, traction, steering, camera and interaction
+Roads, ramps, collision meshes, traction, steering and interaction
 positions retain their physical behavior. Spatial distortion lives inside the
 projected imagery and decorative geometry. Preserve objective cyan, money gold
 and warning red-orange as readable gameplay signals.
+The user approved a small stunt-only chase framing pass on 2026-09-29: pull back
+and reduce velocity look-ahead to keep rear tire contacts and wake in view.
+Normal vehicle framing and the cockpit retain their own values.
 
 ## 6. Budget and lifecycle
 
@@ -245,12 +249,53 @@ relevant code changes. Add a narrow visualizer browser check for texture updates
 fallback and lifecycle; use one foreground tab on real hardware for performance.
 Build and automated results remain separate from visual and player acceptance.
 
-Current review route:
-`?world=pilot&building=stunt-block&gameplay=stunt&intro=off&overdub=review`.
-The flag is implemented; a matching Night Tour entry is future work. Keep
+Current working home: **Quick Start [1] / Locations → Snack Street + Overdub**,
+`?world=pilot&building=stunt-block&gameplay=stunt&intro=off&time=dusk`.
+Start here for ordinary driving, pickup and delivery; activate with K / Menu.
+The deterministic ramp review adds `&overdub=review` and lives under
+**Locations → Studio & review → Overdub visual review**. Keep
 feature settings under the isolated `snack-attack-stunt-overdub-v1` key. Expand
 to other cities after this route passes; preserve their saves and world data.
 
-**Current gate:** user rejected the circular road portals; the continuous-road
-replacement is in browser review. M0–M2 functionality exists, but sustained
-performance, physical gamepad use and the broader M3 art pass remain open.
+**Current gate (2026-09-29):** the user reports that the continuous road looks
+good so far and requested the M3 drift wake. Full mode now adds two violet/pink
+brush ribbons at the actual rear tire contacts, animated pearl filaments, and
+pooled foil flecks. Slip controls their width, bass accents their highlights,
+and old strokes curl and dissolve over 1.65 seconds. Gentle/Off omit the wake.
+Full also adds one broad, slow violet/pearl skyline ribbon. It samples the same
+MilkDrop canvas as the road, has 384 triangles and one draw call, and remains
+above the roofs with depth testing. The band fades in over two seconds and
+out over the final three; pause freezes its motion. Gentle, Off, unavailable
+visualizer, expiry and Dive hide it. It does not change the environment map,
+weather, exposure or collisions. The separate approved chase framing change
+keeps rear contacts and the wake visible. Character echoes remain future work.
+
+The combined composition pass adds blue/rose road filaments, softer additive
+wakes, pearl folds in the sky, and a local road-image bend driven by actual
+slip. One 384-square source runs at no more than 30 Hz, using gameplay time so
+pause/resume cannot jump its feedback. Road layers render before route paint.
+All presentation modes apply even when paused; a failed renderer falls back
+to Gentle for the session instead of repeatedly allocating a new visualizer.
+
+**Next gate:** review one ordinary pickup-to-delivery run at dusk with road,
+wake and skyline together. Check chase and cockpit views, activate near the
+ramp, and compare Full / Gentle / Off. Then capture a drive with audible music
+and measure a controlled Full-versus-Off frame-time comparison. A scripted
+physics drive with cassette audio is already captured in
+`_work/overdub-pass/road-wake-sky-with-music.webm`; it does not satisfy the
+ordinary-drive gate. Physical
+gamepad use, sustained hardware cost and player acceptance remain open. Do not
+expand to another world or add the courier echo until this combined scene is
+accepted. M0–M2 behavior exists; M3 curation and experience acceptance continue.
+
+Sky lifecycle check: `node tools/bench/overdub-sky-check.mjs`. Browser review
+artifacts live under `_work/overdub-sky/`.
+Combined lifecycle and framing: `node tools/bench/overdub-visuals-check.mjs`
+and `node tools/bench/stunt-camera-check.mjs`. Current composition screenshots
+and the music clip live under `_work/overdub-pass/`. The opt-in review panel
+offers a scripted drift, east/west views, freeze/resume and recording.
+
+Wake checks: `node tools/bench/overdub-drift-check.mjs` and, with this checkout
+served on 5274, `node tools/bench/overdub-drift-browser-check.mjs`. The latter
+uses an isolated Chrome profile, actual keyboard driving after QA placement,
+and writes screenshots/evidence under `_work/overdub-drift/`.

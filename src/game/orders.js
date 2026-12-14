@@ -8,6 +8,7 @@ import { DEFAULT_SAVE, loadSave, persistSave } from './save.js';
 import { describeStreet } from '../world/expanse-street-names.js';
 import { dayProgress } from './day-progress.js';
 import { TruckUpgrade } from './truck-upgrade.js';
+import { keepLevelDamage, keepLevelVehicleSample } from './keep-level-food.js';
 
 // Generous arcade staging areas: large enough to hit cleanly at city speed,
 // while pickup completion still asks the driver to settle the vehicle.
@@ -513,11 +514,9 @@ export class Orders {
       }
     }
     if (o.dish.type === 'level') {
-      const tilt = Math.abs(p.rollAngle);
-      if (tilt > 0.16 || p.airTime > 0.25) {
-        this.quality -= dt * 14;
-        this.spillMeter = Math.min(100, this.spillMeter + dt * 30);
-      }
+      const damage = keepLevelDamage(dt, keepLevelVehicleSample(p));
+      this.quality -= damage.qualityLoss;
+      this.spillMeter = Math.min(100, this.spillMeter + damage.spillGain);
     }
     this.quality = THREE.MathUtils.clamp(this.quality, 0, 100);
   }

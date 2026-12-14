@@ -30,8 +30,17 @@ function check(label, actual, expected) {
   }
 }
 
-check('Quick Start defaults to the playable Expanse', resolveLaunchProfile([]).id, 'expanse');
-check('default launch is the completed rebuild', resolveLaunchProfile([]).path.includes('world=expanse2'), true);
+check('Quick Start defaults to Snack Street + Overdub', resolveLaunchProfile([]).id, 'stunt');
+check('River Market launcher opens the real-geography valley', resolveLaunchProfile(['--launch=valley']).path, '/geodata-study.html');
+check('Mokpo launcher opens the isolated neighborhood', resolveLaunchProfile(['--launch=mokpo']).path, '/mokpo-study.html');
+check('default launch is the isolated two-block street at dusk', resolveLaunchProfile([]).path,
+  '/?world=pilot&building=stunt-block&gameplay=stunt&intro=off&time=dusk');
+check('full city stays one explicit choice away', resolveLaunchProfile(['--launch=expanse']).path,
+  '/?world=expanse2&intro=off');
+check('Drain profile begins at the underwater jump', resolveLaunchProfile(['--launch=drain']).path,
+  '/?world=expanse2&dive=ramp&intro=off&time=night');
+check('Overdub review remains separate from ordinary play',
+  resolveLaunchProfile(['--launch=overdub-review']).path.includes('overdub=review'), true);
 check('old Expanse remains an explicit comparison', resolveLaunchProfile(['--launch=expanse-legacy']).path.includes('world=expanse&'), true);
 check('map-review launch profile resolves its overview hook',
   resolveLaunchProfile(['--launch=expanse-review']).path.includes('overview=1'), true);
@@ -41,7 +50,7 @@ check('classic launch profile preserves the procedural world',
   resolveLaunchProfile(['--launch=classic']).path.includes('world=proc'), true);
 check('stunt launch profile uses the two-block Blender test street',
   resolveLaunchProfile(['--launch=stunt']).path,
-  '/?world=pilot&building=stunt-block&gameplay=stunt&intro=off');
+  '/?world=pilot&building=stunt-block&gameplay=stunt&intro=off&time=dusk');
 check('city-plan launch profile opens the reviewable plan',
   resolveLaunchProfile(['--launch=plan']).path.includes('expanse-city-plan'), true);
 check('rebuild launch profile drives the rebuild, not the live Expanse',
@@ -49,8 +58,8 @@ check('rebuild launch profile drives the rebuild, not the live Expanse',
 check('cockpit launch profile boots the rebuild into the first-person cab',
   resolveLaunchProfile(['--launch=cockpit']).path.includes('world=expanse2')
     && resolveLaunchProfile(['--launch=cockpit']).path.includes('view=cockpit'), true);
-check('unknown launch profiles safely fall back to Expanse',
-  resolveLaunchProfile(['--launch=unknown']).id, 'expanse');
+check('unknown launch profiles safely fall back to Snack Street',
+  resolveLaunchProfile(['--launch=unknown']).id, 'stunt');
 
 // ---- free: nothing is listening -------------------------------------------
 // Bind a port, then release it, so we are testing a port that is genuinely

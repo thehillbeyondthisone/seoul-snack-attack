@@ -1,0 +1,31 @@
+{
+  "date": "2026-10-23",
+  "art": {
+    "buildings": 232,
+    "pitchedRoofs": 160,
+    "shopfronts": 7,
+    "windows": 2042,
+    "poles": 32,
+    "retainingSegments": 116,
+    "gardens": 48
+  },
+  "triangles": 248598,
+  "batches": 11,
+  "allVisualCoordinatesFinite": true,
+  "roadAndFootprintDataChanged": false,
+  "browser": {
+    "nativePickup": true,
+    "nativeTruckReentry": true,
+    "drivingKmh": 22,
+    "wheelContacts": 4,
+    "streetViews": 3,
+    "panelToggle": true,
+    "consoleErrors": 0,
+    "consoleWarnings": 0
+  },
+  "limits": [
+    "Authored facade/roof/height/detail interpretation, not verified address features",
+    "No sustained performance or physical-controller claim"
+  ],
+  "courtApproachCheckedAfterBorderFix": true
+}

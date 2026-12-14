@@ -1,0 +1,72 @@
+// Drive from a clean profile, bail, get up early and sprint straight
+// into another dive. Observe the actual chase camera at each pose.
+import {createServer} from 'vite';
+import {createRequire} from 'node:module';
+import {mkdirSync,writeFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+import {installPilot} from './midnight-full-book-pilot.mjs';
+
+const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
+const out='_work/midnight-spill';
+mkdirSync(out,{recursive:true});
+const server=process.env.SNACK_TEST_URL?null:await createServer({configFile:false,cacheDir:out+'/vite',
+  optimizeDeps:{exclude:['three-mesh-bvh']},server:{host:'127.0.0.1',port:0,hmr:false,watch:null}});
+let browser;
+try{
+  await server?.listen();
+  const url=new URL('/midnight.html?test',process.env.SNACK_TEST_URL||server.resolvedUrls.local[0]);
+  browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome',headless:true});
+  const page=await browser.newPage({viewport:{width:1080,height:640}});
+  const errors=[];
+  page.on('pageerror',e=>{console.error(e.stack);errors.push(e.message);});
+  page.on('console',m=>{if(m.type()==='error'&&!m.text().startsWith('Failed to load resource'))errors.push(m.text());});
+  await page.addInitScript(installPilot);
+  // A failed import must give a clear recovery route even before app boot.
+  const block=route=>route.request().resourceType()==='script'?route.abort():route.continue();
+  await page.route('**/*',block);
+  await page.goto(url.href);
+  assert.match(await page.textContent('#why'),/Open Midnight\.exe/);
+  assert(await page.isVisible('#error'));
+  await page.unroute('**/*',block);
+  await page.click('#error button');
+  await page.click('#begin');
+  await page.evaluate(async()=>{
+    const {player:p,physics,night,renderer,bori,spill}=window.__midnight.runtime;
+    const {button,tap,wait,stick}=window.pilot;
+    const pics=window.pics={},angles=window.angles=[];
+    const render=renderer.render.bind(renderer);
+    renderer.render=function(...args){
+      render(...args);
+      if(!p.isStunting)return;
+      const spin=bori.visual.rotation.y;
+      const id=p.state==='dive'?'launch':p.state==='recovering'?(p.stuntTime>.26?'stand':'rise'):
+        Math.abs(spin)>4.6?'turn':Math.abs(spin)>2?'bag':p.stuntTime>.1?'land':'touch';
+      angles.push(Math.abs(spin));
+      if(!pics[id])pics[id]=renderer.domElement.toDataURL();
+    };
+    button(7,1);
+    await wait(()=>physics.speedKmh>39,'gather speed');
+    button(7,0);
+    await tap(1);
+    await wait(()=>p.isStunting,'leave the moving truck');
+    await tap(0);
+    await wait(()=>spill.waiting||p.state==='recovering','requested rise');
+    await wait(()=>night.has('bail'),'get up');
+    stick(0,1);button(5,1);
+    await wait(()=>p.state==='sprint','sprint');
+    await tap(7);
+    await wait(()=>p.isStunting,'dive');
+    await tap(0);
+    await wait(()=>p.state==='sprint','return to sprint without releasing stick');
+    button(5,0);stick();
+    renderer.render=render;
+  });
+  const keys=await page.evaluate(()=>Object.keys(window.pics));
+  for(const k of keys)writeFileSync(out+'/'+k+'.png',Buffer.from((await page.evaluate(id=>window.pics[id],k)).split(',')[1],'base64'));
+  const max=await page.evaluate(()=>Math.max(...window.angles));
+  console.log('Saw poses',keys,'turn',max);
+  assert(max>6);
+  assert(keys.includes('stand')&&keys.includes('turn'));
+  assert.deepEqual(errors,[]);
+  console.log('PASS boot retry, real bailout, one early recovery press, dive and return to sprint');
+}finally{await browser?.close();await server?.close();}
